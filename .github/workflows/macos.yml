@@ -1,0 +1,19 @@
+# Separate from tests.yml: macOS runners are often scarce, and a run that never
+# got a machine counts as failed although no test has failed.
+name: macOS
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m unittest discover tests
+      - run: python skills/new-course/scripts/course.py check examples/sql-basics
