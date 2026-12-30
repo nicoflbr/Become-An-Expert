@@ -11,6 +11,7 @@ Standard library only. The only file it writes is ~/.become-an-expert/courses.js
 """
 
 import html
+import http.client
 import json
 import os
 import re
@@ -20,6 +21,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote as percent
 from urllib.parse import urlsplit
 
 REQUIRED = ("goal", "practice", "pass", "sources")
@@ -27,7 +29,8 @@ SYNCED = ("onedrive", "dropbox", "icloud", "google drive")
 MODULE = re.compile(r"^- \[[ xX]\] (M\d+) (.+)$")
 WIKI = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 LINK = re.compile(r"\[([^\]]*)\]\((<[^>]*>|[^)\s]*)\)")
-URL = re.compile(r"\]\(<?(https?://[^)>\s]+)>?\)")
+# With < > around it, or bare with balanced brackets, as in .../wiki/Null_(SQL)
+URL = re.compile(r"\]\(<?(https?://(?:[^()<>\s]|\([^()<>\s]*\))+)>?\)")
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 
 
@@ -110,7 +113,7 @@ def wordings(cell):
     return [w.strip(" \"'“”„«»") for w in re.split(r"<br\s*/?>", cell) if w.strip()]
 
 
-def check_evidence(folder, course, modules, problems):
+def check_evidence(folder, course, modules, planned, problems):
     file = folder / course.get("evidence", "evidence.md")
     if not file.is_file():
         problems.append(f"{file.name} is missing: no claim is taught without evidence")
@@ -144,7 +147,7 @@ def check_evidence(folder, course, modules, problems):
         if claim.startswith("!") and len({urlsplit(u).hostname for u in links}) + ran < 2:
             problems.append(f"{where}: a risky claim needs two independent proofs")
     for nr, rows in count.items():
-        if rows < 3:
+        if rows < 3 and nr not in planned:
             problems.append(f"evidence: {nr} has {rows} proven claims, needs at least 3")
 
 
@@ -155,7 +158,8 @@ def letters(text):
 
 def fetch(url):
     """Returns (text, trouble). Trouble 'gone' means the page does not exist."""
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; course-check)"})
+    # Letters such as ö are allowed in a page, but not in a request.
+    request = urllib.request.Request(percent(url, safe="%/:=&?~#+!$,;'@()*[]"), headers={"User-Agent": "Mozilla/5.0 (compatible; course-check)"})
     try:
         with urllib.request.urlopen(request, timeout=20) as answer:
             kind = answer.headers.get_content_type()
@@ -164,7 +168,7 @@ def fetch(url):
             text = answer.read(8_000_000).decode(answer.headers.get_content_charset() or "utf-8", "replace")
     except urllib.error.HTTPError as error:
         return "", "gone" if error.code in (404, 410) else f"answered {error.code}"
-    except (OSError, ValueError, LookupError) as error:
+    except (OSError, ValueError, LookupError, http.client.HTTPException) as error:
         return "", f"could not be opened: {error}"
     text = re.sub(r"<(script|style)\b.*?</\1>", " ", text, flags=re.S | re.I)
     text = letters(html.unescape(re.sub(r"<[^>]+>", " ", text)))
@@ -245,11 +249,20 @@ def check(folder):
     if not progress.is_file():
         problems.append(f"{progress.name} is missing")
 
-    check_evidence(folder, course, modules, problems)
-
     pages = {p.stem: p for p in (folder / course.get("modules", "modules")).glob("M*.md")}
-    for name in modules.values():
-        if name not in pages:
+    # Outlined and approved, but not written yet: no page and no evidence needed.
+    planned = course.get("planned", [])
+    for nr in planned:
+        if nr not in modules:
+            problems.append(f"course.json: planned names {nr}, which does not exist")
+        elif modules[nr] in pages:
+            problems.append(f"{modules[nr]}: has a page, so take it out of planned")
+    if modules and len(planned) >= len(modules):
+        problems.append("course.json: every module is only planned")
+    check_evidence(folder, course, modules, planned, problems)
+
+    for nr, name in modules.items():
+        if name not in pages and nr not in planned:
             problems.append(f"{name}: page is missing")
     for name, page in pages.items():
         if name not in modules.values():
@@ -270,7 +283,9 @@ def check(folder):
     for nr in course.get("built", []):
         if nr not in modules:
             problems.append(f"course.json: built names {nr}, which does not exist")
-    waiting = [nr for nr in modules if nr not in course.get("built", [])]
+    if planned:
+        hints.append(f"modules not written yet: {', '.join(planned)}")
+    waiting = [nr for nr in modules if nr not in [*course.get("built", []), *planned]]
     if waiting:
         hints.append(f"exercises not built yet: {', '.join(waiting)}")
     return problems, hints
@@ -327,7 +342,10 @@ def main(arguments):
                 print(f"NOTE   {line}")
             if problems:
                 return 1
-            print("Structure and evidence are fine." if command == "check" else "Structure, evidence and sources are fine.")
+            print("Structure and evidence are fine.")
+            if command != "check":
+                unread = sum(line.startswith("open by hand") for line in hints)
+                print(f"Sources: {unread} could not be read and must be opened by hand." if unread else "Sources: every quoted wording was found.")
             if command == "register":
                 register(folder)
         case ["use", course_id]:

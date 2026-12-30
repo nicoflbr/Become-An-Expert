@@ -4,6 +4,9 @@
 
 - Three questions about how you like to learn shape order, material, step size and session length. Practice, recall and pass criteria stay for everyone
 - The tutor asks after the second module what helped, and adapts
+- The level check adapts to the answers and decides how much room each area gets
+- Large courses can start once their first stage is complete, later modules stay marked as planned
+- Fixed: links with brackets or umlauts were reported as dead, module names with a comma were cut off in the panel, the media script was not found from its guide
 
 ## 0.2.0
 

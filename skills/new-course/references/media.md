@@ -12,8 +12,10 @@ A medium earns its place when it shows something words cannot: a structure, a mo
 First ask what this computer can do:
 
 ```
-python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/media.py" tools <language>
+python "<this skill's folder>/scripts/media.py" tools <language>
 ```
+
+Use the full path, the same folder as `course.py`.
 
 Missing something? The script falls back by itself: no voice gives captions only, no ffmpeg gives a page that plays in the browser. Mention once what an installation would add, and install nothing without a yes.
 

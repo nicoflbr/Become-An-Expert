@@ -81,6 +81,20 @@ class Check(Case):
         self.change("progress.md", "## Journal", "- [ ] Some certificate, provider\n\n## Journal")
         self.assertEqual(course.check(self.folder)[0], [])
 
+    def test_planned_modules(self):
+        (self.folder / "modules" / "M02 Joins that lie.md").unlink()
+        file = self.folder / "evidence.md"
+        file.write_text("".join(x for x in file.read_text(encoding="utf-8").splitlines(True) if "| M02 |" not in x), encoding="utf-8")
+        self.change("progress.md", "(<modules/M02 Joins that lie.md>)", "(<curriculum.md>)")
+        self.change("curriculum.md", "(<modules/M02 Joins that lie.md>)", "(<progress.md>)")
+        self.assertProblem("page is missing")
+        self.change("course.json", '"built": ["M01", "M02"]', '"built": ["M01"], "planned": ["M02"]')
+        problems, hints = course.check(self.folder)
+        self.assertEqual(problems, [])
+        self.assertIn("modules not written yet: M02", hints)
+        self.change("course.json", '["M02"]', '["M01", "M02"]')
+        self.assertProblem("take it out of planned")
+
     def test_wiki_links(self):
         self.change("start.md", "This is a small", "See [[curriculum#Stage 1|the plan]] and [[Nowhere]]. This is a small")
         problems, _ = course.check(self.folder)
@@ -99,6 +113,7 @@ class Sources(Case):
         site = self.root / "site"
         site.mkdir()
         (site / "good.html").write_text("<p>The <code>count(*)</code>\nfunction &amp; friends</p>" + "<p>more text here</p>" * 40, encoding="utf-8")
+        (site / "Köln_(Rhein).html").write_text("<p>eine Stadt am Rhein</p>" * 40, encoding="utf-8")
         (site / "empty.html").write_text("<script>draw()</script>", encoding="utf-8")
         (site / "paper.pdf").write_bytes(b"%PDF")
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=site)
@@ -119,6 +134,10 @@ class Sources(Case):
     def test_wording(self):
         self.assertEqual(self.sources("good.html", "the count(*) function & friends"), ([], []))
         self.assertIn("wording not found", self.sources("good.html", "an invented quotation")[0][0])
+
+    def test_links_with_brackets_and_umlauts(self):
+        self.assertEqual(self.sources("Köln_(Rhein).html", "eine Stadt am Rhein"), ([], []))
+        self.assertEqual(course.URL.findall("[a](<https://x.org/a_(b)>), [c](https://x.org/d)"), ["https://x.org/a_(b)", "https://x.org/d"])
 
     def test_dead_and_unreadable(self):
         self.assertIn("does not exist", self.sources("gone.html", "some wording here")[0][0])

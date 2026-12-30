@@ -28,7 +28,7 @@ export function levelFrom(points: number, titles: readonly string[]): Level {
 const plain = (s: string) =>
   s
     .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, page: string, label?: string) => label ?? page)
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\((?:<[^>]*>|[^)]*)\)/g, '$1')
     .trim()
 
 /** 2027-01-06 or 06.01.2027, as YYYY-MM-DD. Empty if there is no date. */
@@ -53,7 +53,7 @@ export function parse(text: string, today: string, titles: readonly string[] = [
     const line = plain(raw)
 
     const lead = line.match(/^\*\*[^*]+:\*\*\s*(.+)$/)
-    if (lead && next === '') next = lead[1]!.match(/M\d+ [^,;(]+/)?.[0].trim() ?? ''
+    if (lead && next === '') next = lead[1]!.match(/M\d+/)?.[0] ?? ''
 
     const stage = line.match(/^\*\*([^*]+)\*\*$/)
     if (stage) stages.push({ name: stage[1]!, modules: [] })
@@ -89,8 +89,10 @@ export function parse(text: string, today: string, titles: readonly string[] = [
     .sort((a, b) => a.iso.localeCompare(b.iso))
   const passed = modules.filter(m => m.status === 'passed').length
 
+  // The number decides, the name comes from the list: names may hold commas and brackets.
+  const following = modules.find(m => m.nr === next)
   return {
-    next,
+    next: following ? `${following.nr} ${following.name}` : '',
     stages: filled,
     reviews,
     level: levelFrom(sessions.size * POINTS_SESSION + passed * POINTS_PASSED, titles),

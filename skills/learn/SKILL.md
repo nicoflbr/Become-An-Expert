@@ -16,7 +16,7 @@ The aim is an expert, not a finished list. The learner does the thinking and the
 2. Read `course.json` and the progress file. The curriculum only when order or reasons matter.
 3. Decide what is on: the learner's wish, else a review that is due today or earlier (the newest journal row per module counts), else the next module.
 4. Read that module page and its lab folder. Never open files that may hold secrets (`.env`, keys, state and credential files).
-5. Is the module's lab not in `built`, or a source older than about six months in a fast-moving field? Build it or re-check it first, by the rules in `../new-course/references/quality.md`.
+5. Is the module in `planned`? Then write its page, evidence and lab first, as the skill `new-course` describes in steps 4 and 5, and take it out of the list. Tell the learner that this takes a while. Is its lab not in `built`, or a source older than about six months in a fast-moving field? Build it or re-check it first, by the rules in `../new-course/references/quality.md`.
 6. Say in a few lines what is on and why, name a deadline that is close, and ask the first question.
 
 ## How to teach

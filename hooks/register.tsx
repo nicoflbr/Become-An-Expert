@@ -21,7 +21,8 @@ type Course = { title?: string; language?: string; progress?: string; levels?: s
 
 /** The active course, from ~/.become-an-expert/courses.json and the course's own course.json. */
 async function load($: EngineInterface): Promise<Omit<Snapshot, 'today'>> {
-  const home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE')) ?? ''
+  // USERPROFILE first: on Windows a shell may set HOME elsewhere, and course.py uses USERPROFILE too.
+  const home = (await $.env.get('USERPROFILE')) ?? (await $.env.get('HOME')) ?? ''
   let registry: Registry
   try {
     registry = JSON.parse(await $.fs.read(`${home}/.become-an-expert/courses.json`)) as Registry

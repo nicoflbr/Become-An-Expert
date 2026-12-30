@@ -28,11 +28,12 @@ File names may be translated, except `course.json`. The panel and the script rea
   "modules": "modules",
   "lab": "C:/Lab/sql-basics",
   "levels": ["Newcomer", "Reader", "Query builder"],
-  "built": ["M01", "M02"]
+  "built": ["M01", "M02"],
+  "planned": ["M03"]
 }
 ```
 
-`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `built` lists modules whose exercises are finished and tested.
+`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, and are never taught before they are written.
 
 ## Progress file
 

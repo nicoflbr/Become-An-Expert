@@ -57,7 +57,7 @@ In the desktop app: **+** next to the prompt box, **Plugins**, **Add marketplace
 /become-an-expert:new-course I want to run a small company network safely on my own
 ```
 
-Claude asks a few questions, including the language and how you like to learn, tests your level, researches, and shows you the outline. Nothing is built before you approve it.
+Claude asks about your goal, the language and how you like to learn, finds out what you already know with a few short questions, researches, and shows you the outline. Nothing is built before you approve it.
 
 **3. Learn.**
 
@@ -105,7 +105,7 @@ A learner cannot tell a wrong fact from a right one, so truth comes before every
 |---|---|
 | Writing | first the proof, then the sentence: official documentation, standards, laws and studies before blogs |
 | Risky claims | health, law, money, safety and disputed points need two independent proofs |
-| Checking | a script opens every source and looks for the quoted wording. Invented links and quotes are caught |
+| Checking | a script opens the sources and looks for the quoted wording. Invented links and quotes are caught. What it cannot read, Claude has to open itself |
 | Reviewing | a sceptical pass through every page, picture, video and solution |
 | Learning | the tutor looks things up before stating them, says "I don't know for certain", and corrects the course openly |
 

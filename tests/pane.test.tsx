@@ -149,7 +149,8 @@ test('without a course the panel says how to get one', async ($, on) => {
 
 test('structure is read in any language and both link styles', () => {
   const p = parse(GERMAN, '2026-12-28')
-  expect(p.next).toBe('M02 Private Endpoint und DNS')
+  // The name as the module list shows it, so both places read the same.
+  expect(p.next).toBe('M02 Private Endpoint')
   expect(p.stages.length).toBe(1)
   expect(p.stages[0]!.modules.map(m => m.status)).toEqual(['passed', 'open'])
   // The newest entry has no date, so nothing is left to review.
@@ -158,6 +159,12 @@ test('structure is read in any language and both link styles', () => {
   expect(p.level.points).toBe(250)
   expect(parse(TEXT, '2026-12-28').stages[0]!.modules[0]!.status).toBe('started')
   expect(parse(TEXT, '2026-12-29').reviews[0]!.due).toBe(true)
+})
+
+test('module names may hold commas and brackets', () => {
+  const p = parse('**Next:** [M01 Yes, no (maybe)](<modules/M01 Yes, no (maybe).md>), then review\n- [ ] [M01 Yes, no (maybe)](<modules/M01 Yes, no (maybe).md>)', '2026-12-28')
+  expect(p.next).toBe('M01 Yes, no (maybe)')
+  expect(p.stages[0]!.modules[0]!.name).toBe('Yes, no (maybe)')
 })
 
 test('levels, dates and durations', () => {
