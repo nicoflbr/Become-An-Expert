@@ -70,7 +70,7 @@ Claude asks about your goal, the language and how you like to learn, finds out w
 > Building a course is thorough on purpose and uses a noticeable part of your Claude usage. Learning sessions need far less.
 
 > [!IMPORTANT]
-> This is an early version (0.3). The parts are tested, but building a full course from start to finish has not been tried out yet. Please report what does not work.
+> This is an early version (0.4). The parts are tested, but building a full course from start to finish has not been tried out yet. Please report what does not work.
 
 ## How it works
 
