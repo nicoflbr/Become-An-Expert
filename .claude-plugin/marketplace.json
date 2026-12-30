@@ -1,0 +1,6 @@
+{
+  "name": "become-an-expert",
+  "description": "Courses that make you an expert, on any topic",
+  "owner": { "name": "nicoflbr" },
+  "plugins": [{ "name": "become-an-expert", "source": "./" }]
+}

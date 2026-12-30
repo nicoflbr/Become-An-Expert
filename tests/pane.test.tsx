@@ -1,0 +1,175 @@
+import { expect, mock, test } from 'claude-code/testing'
+
+import type { On } from 'claude-code'
+
+import { isoDate, levelFrom, parse } from '../hooks/progress'
+import { duration, when, wordsFor } from '../hooks/words'
+
+const PANE = {
+  plugin: 'become-an-expert',
+  component: 'Pane',
+  requestId: 'become-an-expert',
+  props: {
+    title: 'Become an Expert',
+    isFocused: false,
+    bodyColumns: 40,
+    placement: 'dock',
+    scroll: { offset: 0, bodyRows: 40 },
+    view: {},
+  },
+} as const
+
+const TEXT = `# Progress
+
+**Next:** [M02 Joins](<modules/M02 Joins.md>), then review
+
+**Stage 1: Foundation**
+
+- [ ] [M01 NULL](<modules/M01 NULL.md>)
+- [ ] [M02 Joins](<modules/M02 Joins.md>)
+
+**Stage 2**
+
+- [ ] [M03 Windows](<modules/M03 Windows.md>)
+
+| Date | Module | Done without help | Gap | Review on |
+|---|---|---|---|---|
+| 2026-12-27 | [M01 NULL](<modules/M01 NULL.md>) | a \\| b | NOT IN | 2026-12-29 |
+`
+
+const GERMAN = `**Als Nächstes:** [[M02 Private Endpoint und DNS]], ab 29.12. zuerst [[M01 State]] wiederholen
+
+**Stufe 1**
+
+- [x] [[M01 State]]
+- [ ] [[M02 Private Endpoint und DNS|M02 Private Endpoint]]
+
+- [ ] Bonus: Gespräch, [[04 Aufstieg]]
+
+| Thema | Stand | Ziel |
+|---|---|---|
+| State | Grundlagen | sicher |
+
+| Datum | Modul | Ohne Hilfe | Lücke | Wiederholen am |
+|---|---|---|---|---|
+| 27.12.2026 | [[M01 State]] | x | y | 29.12.2026 |
+| 28.12.2026 | [[M01 State]] | x | y | 4.1.2027 |
+| 28.12.2026 | [[M01 State]] | x | y | |
+`
+
+const NOW = new Date(2026, 11, 28, 23, 59, 20).getTime()
+const START = new Date(2026, 11, 28, 22, 54, 20).getTime()
+
+/** Stands for the engine: home folder, files, clock and the panel seat. */
+function engine(on: On, files: Record<string, string>, history: string[] = []) {
+  const seen = { opened: 0, reads: 0 }
+  const clock = mock.clock(on, { now: NOW })
+  on('command.register', () => ({ value: { command: 'course' } }))
+  on('ui.open', () => {
+    seen.opened++
+    return { value: { isPlaced: true } }
+  })
+  on('session.messages', () => ({ value: history.map(text => ({ role: 'user' as const, text, toolUses: [] })) }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('skill.prompt', (_, e) => ({ text: e.text }))
+  on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/home/me' : undefined }))
+  on('fs.read', (_, e) => {
+    seen.reads++
+    const text = files[e.path.replaceAll('\\', '/').replace(/^[A-Z]:/i, '')]
+    if (text === undefined) throw new Error(`missing: ${e.path}`)
+    return { value: text }
+  })
+  on('session.usage', () => ({ value: { startedAt: START, context: { window: 200_000 }, rateLimits: [] } }))
+  return { clock, seen }
+}
+
+const course = () => ({
+  '/home/me/.become-an-expert/courses.json': JSON.stringify({ active: 'sql', courses: [{ id: 'other', path: '/x' }, { id: 'sql', path: '/c/sql' }] }),
+  '/c/sql/course.json': JSON.stringify({ title: 'SQL', language: 'en', progress: 'progress.md', levels: ['Newcomer', 'Reader', 'Analyst'] }),
+  '/c/sql/progress.md': TEXT,
+})
+
+const LEARN = { skill: 'become-an-expert:learn', text: "You are the learner's tutor for a Become-An-Expert course.", frontmatter: {} }
+
+test('the learn skill opens the panel, which follows the files on every surface', async ($, on) => {
+  const files = course()
+  const { clock, seen } = engine(on, files)
+  await $.session.start({ cwd: '/c', surface: 'desktop', isInteractive: true })
+  await $.skill.prompt({ skill: 'pdf', text: 'x', frontmatter: {} })
+  await clock.advance(20_000)
+  expect(seen).toEqual({ opened: 0, reads: 0 })
+  await $.skill.prompt(LEARN)
+  await clock.advance(1)
+  expect(seen.opened).toBe(1)
+
+  for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    for (const text of [/^SQL$/, /^Level 1$/, /^Newcomer$/, /^50 \/ 100$/, /^M02 Joins$/, /^M01 NULL$/, /^tomorrow$/, /^0\/2$/]) {
+      expect(await ui.find({ type: 'Text', text })).toBeDefined()
+    }
+    expect(await ui.find({ type: 'Text', text: /^M03 Windows$/ })).toBeUndefined()
+    await ui.press({ key: 'details' })
+    expect(await ui.find({ type: 'Text', text: /^M03 Windows$/ })).toBeDefined()
+    await ui.press({ key: 'details' })
+    await ui.unmount()
+  }
+
+  files['/c/sql/progress.md'] = TEXT.replace('- [ ] [M01', '- [x] [M01')
+  await clock.advance(60_000)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  for (const text of [/^1\/2$/, /^200 \/ 300$/, /^today$/, /^Reader$/]) {
+    expect(await ui.find({ type: 'Text', text })).toBeDefined()
+  }
+  await ui.unmount()
+
+  // An unreadable file keeps the last state and says so.
+  delete (files as Record<string, string>)['/c/sql/progress.md']
+  await clock.advance(5000)
+  const later = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await later.find({ type: 'Text', text: /cannot be read/ })).toBeDefined()
+  expect(await later.find({ type: 'Text', text: /^Reader$/ })).toBeDefined()
+  await later.unmount()
+})
+
+test('a resumed learning session opens the panel', async ($, on) => {
+  const { clock, seen } = engine(on, course(), [LEARN.text])
+  await $.session.start({ cwd: '/c', surface: 'desktop', isInteractive: true })
+  await clock.advance(1)
+  expect(seen.opened).toBe(1)
+})
+
+test('without a course the panel says how to get one', async ($, on) => {
+  const { clock } = engine(on, {})
+  await $.skill.prompt(LEARN)
+  await clock.advance(1)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /No course yet/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('structure is read in any language and both link styles', () => {
+  const p = parse(GERMAN, '2026-12-28')
+  expect(p.next).toBe('M02 Private Endpoint und DNS')
+  expect(p.stages.length).toBe(1)
+  expect(p.stages[0]!.modules.map(m => m.status)).toEqual(['passed', 'open'])
+  // The newest entry has no date, so nothing is left to review.
+  expect(p.reviews).toEqual([])
+  // Two days with M01 and one passed module.
+  expect(p.level.points).toBe(250)
+  expect(parse(TEXT, '2026-12-28').stages[0]!.modules[0]!.status).toBe('started')
+  expect(parse(TEXT, '2026-12-29').reviews[0]!.due).toBe(true)
+})
+
+test('levels, dates and durations', () => {
+  expect(levelFrom(99, []).nr).toBe(1)
+  expect(levelFrom(100, []).nr).toBe(2)
+  expect(levelFrom(99_999, ['a', 'b']).isMax).toBe(true)
+  expect(isoDate('4.1.2027')).toBe('2027-01-04')
+  expect(isoDate('soon')).toBe('')
+  const en = wordsFor('en')
+  expect(when('2026-12-27', '2026-12-28', en)).toBe('overdue')
+  expect(when('2027-01-06', '2026-12-28', en)).toBe('01-06')
+  expect(when('2027-01-06', '2026-12-28', wordsFor('de'))).toBe('06.01.')
+  expect(duration(59)).toBe('59 min')
+  expect(duration(125)).toBe('2 h 05 min')
+})

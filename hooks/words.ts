@@ -1,0 +1,52 @@
+import { daysUntil } from './progress'
+
+const en = {
+  session: 'This session',
+  level: 'Level',
+  next: 'Up next',
+  review: 'Review',
+  overdue: 'overdue',
+  today: 'today',
+  tomorrow: 'tomorrow',
+  more: 'Show all modules',
+  less: 'Show less',
+  legend: 'Green: passed, orange: in progress',
+  noCourse: 'No course yet. Ask Claude to build one with /become-an-expert:new-course.',
+  noModules: 'No modules found in the progress file.',
+  unreadable: 'The course file cannot be read right now.',
+}
+
+const de: typeof en = {
+  session: 'Diese Sitzung',
+  level: 'Level',
+  next: 'Als Nächstes',
+  review: 'Wiederholen',
+  overdue: 'überfällig',
+  today: 'heute',
+  tomorrow: 'morgen',
+  more: 'Alle Module anzeigen',
+  less: 'Weniger anzeigen',
+  legend: 'Grün: bestanden, orange: in Arbeit',
+  noCourse: 'Noch kein Kurs. Lass Claude mit /become-an-expert:new-course einen bauen.',
+  noModules: 'Keine Module in der Fortschrittsdatei gefunden.',
+  unreadable: 'Die Kursdatei ist gerade nicht lesbar.',
+}
+
+export type Words = typeof en
+
+/** The panel speaks English and German. Other courses get English labels around their own text. */
+export const wordsFor = (language: string): Words => (/^de\b/i.test(language) ? de : en)
+
+export function when(iso: string, today: string, w: Words): string {
+  const days = daysUntil(iso, today)
+  if (days < 0) return w.overdue
+  if (days === 0) return w.today
+  if (days === 1) return w.tomorrow
+  return w === de ? `${iso.slice(8)}.${iso.slice(5, 7)}.` : iso.slice(5)
+}
+
+/** "45 min" or "1 h 05 min". */
+export function duration(minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  return h === 0 ? `${minutes} min` : `${h} h ${String(minutes % 60).padStart(2, '0')} min`
+}

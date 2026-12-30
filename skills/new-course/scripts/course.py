@@ -1,0 +1,237 @@
+"""Checks a course folder and makes it known to the panel and the tutor.
+
+    python course.py check <course folder>
+    python course.py register <course folder>
+    python course.py use <id>
+    python course.py list
+
+Standard library only. The only file it writes is ~/.become-an-expert/courses.json.
+"""
+
+import json
+import os
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+REQUIRED = ("goal", "practice", "pass", "sources")
+SYNCED = ("onedrive", "dropbox", "icloud", "google drive")
+MODULE = re.compile(r"^- \[[ xX]\] (M\d+) (.+)$")
+WIKI = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
+LINK = re.compile(r"(?<!!)\[([^\]]+)\]\((<[^>]*>|[^)\s]*)\)")
+CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+
+
+def registry_file():
+    return Path.home() / ".become-an-expert" / "courses.json"
+
+
+def plain(line):
+    line = WIKI.sub(lambda m: m.group(2) or m.group(1), line)
+    return LINK.sub(r"\1", line).strip()
+
+
+def iso_date(text):
+    """Reads 2027-01-06 or 06.01.2027. None if it is not a real date."""
+    found = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", text)
+    parts = found.groups() if found else None
+    if not parts:
+        found = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
+        parts = found.groups()[::-1] if found else None
+    try:
+        return date(*map(int, parts)) if parts else None
+    except ValueError:
+        return None
+
+
+def read(path):
+    return path.read_text(encoding="utf-8-sig")
+
+
+def section(text, marker):
+    """The text between one course marker and the next."""
+    parts = re.split(r"<!--\s*course:([a-z]+)\s*-->", text)
+    return next((body for name, body in zip(parts[1::2], parts[2::2]) if name == marker), None)
+
+
+def lab_path(folder, course):
+    lab = course.get("lab") or ""
+    return (folder / lab).resolve() if lab else None
+
+
+def check_progress(text, problems):
+    """Returns the modules as {number: full name}."""
+    modules, following = {}, None
+    for raw in text.splitlines():
+        line = plain(raw)
+        found = MODULE.match(line)
+        if found:
+            nr, name = found.groups()
+            if nr in modules:
+                problems.append(f"progress: {nr} appears twice")
+            modules[nr] = f"{nr} {name}"
+        lead = re.match(r"^\*\*[^*]+:\*\*\s*(.+)$", line)
+        if lead and following is None:
+            number = re.search(r"M\d+", lead.group(1))
+            following = number.group() if number else None
+        cells = [plain(c) for c in re.split(r"(?<!\\)\|", raw)[1:-1]]
+        if len(cells) > 1 and re.match(r"M\d+", cells[1]):
+            if len(cells) != 5:
+                problems.append(f"progress: journal row needs 5 columns, has {len(cells)}: {raw[:60]}")
+            elif not iso_date(cells[0]) or (cells[4] and not iso_date(cells[4])):
+                problems.append(f"progress: journal row with an unreadable date: {raw[:60]}")
+    if not modules:
+        problems.append("progress: no modules found")
+    if following and following not in modules:
+        problems.append(f"progress: next module {following} does not exist")
+    if not following and re.search(r"^- \[ \] ", text, re.M):
+        problems.append("progress: no line names the next module")
+    return modules
+
+
+def check_module(name, text, problems):
+    for marker in REQUIRED:
+        if section(text, marker) is None:
+            problems.append(f"{name}: marker course:{marker} is missing")
+    criteria = re.findall(r"^- ", section(text, "pass") or "", re.M)
+    if section(text, "pass") is not None and not 2 <= len(criteria) <= 4:
+        problems.append(f"{name}: needs 2 to 4 pass criteria, has {len(criteria)}")
+    sources = section(text, "sources")
+    if sources is not None:
+        lines = [s for s in sources.splitlines() if re.search(r"\]\(<?https?://", s)]
+        if not lines:
+            problems.append(f"{name}: no source with a link")
+        for line in lines:
+            if not re.search(r"\d{4}-\d{2}-\d{2}", line):
+                problems.append(f"{name}: source without the date it was checked: {line.strip()[:60]}")
+
+
+def check_links(page, folder, text, problems):
+    text = CODE.sub("", text)
+    known = {p.name.lower() for p in folder.rglob("*") if p.is_file()}
+    known |= {Path(n).stem for n in known if n.endswith(".md")}
+    for target, _ in WIKI.findall(text):
+        name = target.split("#")[0].strip().split("/")[-1].lower()
+        if name and name not in known:
+            problems.append(f"{page.name}: link leads nowhere: [[{target}]]")
+    for _, target in LINK.findall(text):
+        target = target.strip("<>").split("#")[0].replace("%20", " ")
+        if target and not re.match(r"[a-z]+:", target, re.I) and not (page.parent / target).exists():
+            problems.append(f"{page.name}: link leads nowhere: {target}")
+
+
+def check(folder):
+    """Returns (problems, hints)."""
+    problems, hints = [], []
+    try:
+        course = json.loads(read(folder / "course.json"))
+    except (OSError, ValueError) as error:
+        return [f"course.json: {error}"], []
+    for key in ("id", "title", "language"):
+        if not course.get(key):
+            problems.append(f"course.json: {key} is missing")
+    if course.get("format") != 1:
+        problems.append("course.json: format must be 1")
+    if course.get("id") and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", course["id"]):
+        problems.append("course.json: id must be lower case with hyphens")
+
+    progress = folder / course.get("progress", "progress.md")
+    modules = check_progress(read(progress), problems) if progress.is_file() else {}
+    if not progress.is_file():
+        problems.append(f"{progress.name} is missing")
+
+    pages = {p.stem: p for p in (folder / course.get("modules", "modules")).glob("M*.md")}
+    for name in modules.values():
+        if name not in pages:
+            problems.append(f"{name}: page is missing")
+    for name, page in pages.items():
+        if name not in modules.values():
+            problems.append(f"{name}: page is not listed in the progress file")
+        check_module(name, read(page), problems)
+
+    for page in folder.rglob("*.md"):
+        text = read(page)
+        if "{{" in CODE.sub("", text):
+            problems.append(f"{page.name}: placeholder {{{{...}}}} left over")
+        check_links(page, folder, text, problems)
+
+    lab = lab_path(folder, course)
+    if lab and not lab.is_dir():
+        problems.append(f"lab folder does not exist: {lab}")
+    if lab and any(s in str(lab).lower() for s in SYNCED):
+        hints.append(f"lab lies in a synced folder, better move it: {lab}")
+    for nr in course.get("built", []):
+        if nr not in modules:
+            problems.append(f"course.json: built names {nr}, which does not exist")
+    waiting = [nr for nr in modules if nr not in course.get("built", [])]
+    if waiting:
+        hints.append(f"exercises not built yet: {', '.join(waiting)}")
+    return problems, hints
+
+
+def load_registry():
+    file = registry_file()
+    return json.loads(read(file)) if file.is_file() else {"active": "", "courses": []}
+
+
+def save_registry(data):
+    file = registry_file()
+    file.parent.mkdir(exist_ok=True)
+    # Written beside the target and swapped in, so a crash never leaves half a file.
+    temporary = file.with_suffix(".tmp")
+    temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(temporary, file)
+
+
+def register(folder):
+    course = json.loads(read(folder / "course.json"))
+    data = load_registry()
+    others = [c for c in data["courses"] if c["id"] != course["id"]]
+    for old in data["courses"]:
+        if old["id"] == course["id"] and Path(old["path"]) != folder and Path(old["path"]).is_dir():
+            raise SystemExit(f"Another course already uses the id {course['id']}: {old['path']}")
+    data["courses"] = [*others, {"id": course["id"], "path": folder.as_posix()}]
+    data["active"] = course["id"]
+    save_registry(data)
+    print(f"Registered and active: {course['title']}")
+
+
+def use(course_id):
+    data = load_registry()
+    if course_id not in [c["id"] for c in data["courses"]]:
+        raise SystemExit(f"Unknown course: {course_id}")
+    data["active"] = course_id
+    save_registry(data)
+    print(f"Active: {course_id}")
+
+
+def main(arguments):
+    sys.stdout.reconfigure(encoding="utf-8")
+    match arguments:
+        case ["check" | "register" as command, path]:
+            folder = Path(path).expanduser().resolve()
+            problems, hints = check(folder)
+            for line in problems:
+                print(f"ERROR  {line}")
+            for line in hints:
+                print(f"NOTE   {line}")
+            if problems:
+                return 1
+            print("Structure is fine.")
+            if command == "register":
+                register(folder)
+        case ["use", course_id]:
+            use(course_id)
+        case ["list"]:
+            data = load_registry()
+            for course in data["courses"]:
+                print(f"{'*' if course['id'] == data['active'] else ' '} {course['id']}  {course['path']}")
+        case _:
+            print(__doc__)
+            return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

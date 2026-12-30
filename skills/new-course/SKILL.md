@@ -1,0 +1,73 @@
+---
+name: new-course
+description: Builds a complete, researched, hands-on course on any topic, with modules, exercises, a lab, pass criteria, spaced review and a progress panel. Use whenever someone wants to learn a topic properly, become good or an expert at something, or asks for a curriculum, learning plan, study plan or course ("neuer Lehrplan", "Lernplan erstellen", "ich will X lernen", "bring mir X von Grund auf bei"), even if they never say "course". Not for a one-off question or a quick explanation.
+---
+
+# Build a course
+
+The goal is that the learner **becomes an expert**: able to do the work, find faults, decide and explain, without help. Everything the course states must be true, because a learner cannot yet tell a wrong fact from a right one and will build on it.
+
+So the plan is where the effort goes. Research widely, verify, revise, and take as long as it needs. Do not trade quality for fewer tokens or a faster finish. Tell the learner once, before you start, that building takes a while and uses a good part of their usage, so the choice is theirs.
+
+Write the course in the learner's language. Talk to them in it too.
+
+## 1. Understand the learner
+
+Ask one thing at a time, few words needed to answer. Skip what the conversation or their notes already tell you.
+
+- **Goal:** What should they be able to do at the end, and what for (job, exam, hobby, project)?
+- **Start:** What do they already do well? Existing knowledge is a bridge: someone who knows PowerShell learns Python fastest by comparison.
+- **Level check:** four or five short questions from the field, from basic to hard. Do not teach yet. Self-assessment is unreliable, answers are not. Record the result as the starting point.
+- **Limits:** money, equipment, operating system, health or legal limits. Time only if there is a deadline.
+- **Place:** a folder for the course (an Obsidian vault works well) and a separate one for the lab. Keep the lab out of OneDrive, Dropbox and iCloud: sync locks files, and labs can hold secrets.
+
+## 2. Research
+
+Read `references/quality.md` first, it sets the rules for facts. Then find out:
+
+- What do practitioners in this field really do, and what separates an expert from someone competent? Use job profiles, exam objectives, standards, professional bodies, established textbooks and course outlines.
+- Which misconceptions and mistakes are typical? They become exercises.
+- What is current? Versions, prices, laws and recommendations change.
+
+If a research skill or subagents are available and permitted, use them for breadth. Verify the claims you keep yourself.
+
+## 3. Design
+
+Read `references/blueprint.md`. Draft stages, modules, order and pass criteria, then attack the draft as a sceptical expert would and revise it. Show the learner the outline in one compact table: stages, modules, what they can do afterwards, cost, and what was left out on purpose. **Get their approval before building.** Changing an outline is cheap, changing twenty finished modules is not.
+
+## 4. Build
+
+Read `references/course-format.md` for files and structure, and start from `templates/`. The format matters because the panel and the tutor read it.
+
+Write every module page completely, not only the first ones. Build and test the labs stage by stage, starting with stage 1. If the work spans sessions, finish whole modules and note in `course.json` under `built` which labs exist, so another session can continue.
+
+A lab is whatever lets the learner do the real thing in a safe place:
+
+| Topic | Lab |
+|---|---|
+| Software, IT, data | starter files, tests that fail first, a broken variant to repair, the solution in `solution/` |
+| Language | dialogues, role play, texts with planted errors |
+| Craft, cooking, sport, music | instructions with a measurable result, a log, photos or recordings to compare |
+| Law, business, history, theory | invented case files, sources to weigh, decisions to defend |
+
+Run every lab yourself: the starter must fail its tests, the solution must pass, each planted fault must be findable. An exercise that is broken by accident costs the learner's trust.
+
+For medicine, law, finance, electricity and similar fields, say in the course where a professional is required. Do not build exercises that can hurt someone.
+
+## 5. Check
+
+```
+python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" check "<course folder>"
+```
+
+Fix everything it reports. It checks structure, not truth, so also do the final review in `references/quality.md`. Without Python, go through the list in `references/course-format.md` by hand.
+
+## 6. Hand over
+
+```
+python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" register "<course folder>"
+```
+
+This makes the course known to the panel and the tutor. It writes only `~/.become-an-expert/courses.json`.
+
+Tell the learner in a few sentences what was built, what you could not verify, and how to begin: `/become-an-expert:learn` starts a session, `/course` shows the panel.

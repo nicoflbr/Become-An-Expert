@@ -1,0 +1,9 @@
+{
+  "name": "become-an-expert",
+  "version": "0.1.0",
+  "description": "Builds a researched, hands-on course on any topic, tutors you through it, and shows your progress beside the chat.",
+  "author": { "name": "nicoflbr" },
+  "license": "MIT",
+  "keywords": ["learning", "course", "tutor", "curriculum", "spaced-repetition"],
+  "types": "./types/index.d.ts"
+}

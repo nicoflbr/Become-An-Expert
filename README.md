@@ -1,0 +1,133 @@
+<h1 align="center"><img src="docs/images/logo.svg" alt="" width="96"><br>Become an Expert</h1>
+
+<p align="center"><b>Pick a topic. Get a real course. Become good at it.</b><br>
+A plugin for Claude Code that researches and builds a hands-on course on any topic, tutors you through it, and shows your progress beside the chat.</p>
+
+<p align="center">
+  <a href="https://github.com/nicoflbr/Become-An-Expert/actions/workflows/tests.yml"><img src="https://github.com/nicoflbr/Become-An-Expert/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Claude Code plugin">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3f8f50" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#why">Why</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#the-panel">The panel</a> ·
+  <a href="#faq">FAQ</a> ·
+  <a href="#privacy">Privacy</a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/session-dark.png">
+  <img src="docs/images/session-light.png" alt="A learning session: the tutor asks a review question, the learner answers with a reason, the panel shows level, reviews and stages">
+</picture>
+
+## Why
+
+Asking an AI to explain something feels like learning. A week later little is left, and nobody checked whether the explanation was true.
+
+Become an Expert is built around what is missing:
+
+- **You do the work.** You build, predict, break and repair. The tutor asks, checks and gives hints in small steps, and keeps the solution to itself until you ask for it.
+- **Facts with sources.** Courses are researched before they are written. Every module links its sources with the date they were checked, and uncertain points are named as uncertain.
+- **Honest judgement.** Half right is half right. A module counts as passed when you meet its criteria without help.
+- **It comes back.** Reviews after 2 days, 1 week and 1 month, with new cases instead of the same question.
+- **No streaks, no pressure.** A break is not a setback. The course waits where you left it.
+- **Your files.** A course is a folder of Markdown. Read it anywhere, for example in Obsidian.
+
+## Quick start
+
+You need [Claude Code](https://code.claude.com/docs/en/overview). Python 3.11 or newer is recommended for the structure check.
+
+**1. Install.** In a terminal session of Claude Code:
+
+```
+/plugin install become-an-expert --marketplace nicoflbr/Become-An-Expert
+```
+
+In the desktop app: **+** next to the prompt box, **Plugins**, **Add marketplace**, enter `nicoflbr/Become-An-Expert`, then add the plugin.
+
+**2. Build a course.** Say what you want to be able to do:
+
+```
+/become-an-expert:new-course I want to run a small company network safely on my own
+```
+
+Claude asks a few questions, tests your level, researches, and shows you the outline. Nothing is built before you approve it.
+
+**3. Learn.**
+
+```
+/become-an-expert:learn
+```
+
+> [!NOTE]
+> Building a course is thorough on purpose and uses a noticeable part of your Claude usage. Learning sessions need far less.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Goal and level check] --> B[Research] --> C[Outline] --> D{You approve}
+  D --> E[Modules and lab] --> F[Checks] --> G[Learn]
+  G --> H[Review] --> G
+```
+
+Each module follows the same path:
+
+| Step | What happens |
+|---|---|
+| **Look** | one picture, only what the first task needs |
+| **Recall** | short questions about earlier modules |
+| **Build** | do it yourself and predict every result first |
+| **Break** | find planted faults, because experts are recognised by how they search |
+| **Explain** | tell it from memory and defend a decision |
+| **Pass** | two to four fixed criteria, visible from the start |
+
+It is not only for code. A lab is whatever lets you do the real thing safely: test files for software, role play for a language, invented case files for law or history, a measured log for a craft.
+
+Look at the [example course](examples/sql-basics/start.md): two modules on SQL with a lab whose tests fail until you repair the queries.
+
+## The panel
+
+`/course` opens it, and a learning session opens it by itself.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
+  <img src="docs/images/panel-light.png" alt="The panel, compact and with all modules: session time, level, next module, reviews and stages" width="620">
+</picture>
+
+It shows the time of this session, your level, the next module, due reviews and all stages. Levels are named after your field and grow with sessions and passed modules. Labels are in English or German, the course itself can be in any language.
+
+<sub>Pictures are drawn from the panel's own code with example data. Fonts and colours follow your app, and the chat text is an example.</sub>
+
+## FAQ
+
+**Can I have several courses?** Yes. The last one you built is active. Name another one when you start a session, and the tutor switches.
+
+**Can a course contain mistakes?** Yes. Claude can be wrong even with sources. The skills demand checks, dated sources and a sceptical review, which lowers the risk but does not remove it. For health, law, money and electricity, ask a professional.
+
+**Will I really become an expert?** A course gives you a tested foundation and the habits of one. Real experience with real consequences still has to come on top.
+
+**How do I update?** `claude plugin update become-an-expert@become-an-expert`. Automatic updates are off unless you turn them on for this marketplace under `/plugin`, **Marketplaces**.
+
+**How do I remove it?** `claude plugin uninstall become-an-expert`. Your courses stay. The list of courses is in `~/.become-an-expert` and can be deleted.
+
+## Privacy
+
+The plugin sends nothing anywhere itself: no account, no telemetry. The panel reads your list of courses, the course description and the progress file, only while it is in use. What you type and what Claude reads goes to Claude as in any other session, and research uses the web. Keep passwords and confidential work data out of your courses.
+
+## Development
+
+```
+python -m unittest discover tests
+claude plugin test .
+claude plugin validate .
+```
+
+The file format is described in [course-format.md](skills/new-course/references/course-format.md). Ideas and faults are welcome as issues.
+
+## License
+
+[MIT](LICENSE). Not affiliated with Anthropic.

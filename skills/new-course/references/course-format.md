@@ -1,0 +1,65 @@
+# Course format
+
+```
+<course>/
+  course.json        what the panel and the tutor need to know
+  start.md           goal, how a session runs, cost and safety
+  curriculum.md      stages, modules, reasons, what was left out
+  progress.md        checkboxes, journal, starting point
+  modules/M01 <Name>.md
+  practice/          review cases, optional
+<lab>/               outside any synced folder
+  01-<name>/         starter files, tests, solution/
+```
+
+File names may be translated, except `course.json`. The panel and the script read **structure, never words**, so keep the structure exactly.
+
+## course.json
+
+```json
+{
+  "format": 1,
+  "id": "sql-basics",
+  "title": "SQL basics",
+  "language": "en",
+  "progress": "progress.md",
+  "modules": "modules",
+  "lab": "C:/Lab/sql-basics",
+  "levels": ["Newcomer", "Reader", "Query builder"],
+  "built": ["M01", "M02"]
+}
+```
+
+`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `built` lists modules whose exercises are finished and tested.
+
+## Progress file
+
+- **Next:** the first line of the form `**Any label:** [[M02 Name]] ...`. Only its first module is shown.
+- **Stage:** a line that is only bold: `**Stage 1: Foundation**`
+- **Module:** `- [ ] [[M01 Name]]`, with `[x]` once passed. Numbers are `M` and digits, unique across stages.
+- **Journal:** a table with exactly five columns: date, module, done without help, gap, review on. Write a pipe inside a cell as `\|`.
+- **Dates:** `2027-01-06` or `06.01.2027`. An empty last cell means nothing is left to review. The newest row of a module counts.
+
+Links are `[[M01 Name]]` for Obsidian, or `[M01 Name](<modules/M01 Name.md>)` elsewhere. Use one style per course.
+
+## Module page
+
+The file is named like the module. Headings are free, hidden markers tell the script and the tutor what follows:
+
+| Marker | Section |
+|---|---|
+| `<!-- course:goal -->` | what the learner can do afterwards, and why it matters |
+| `<!-- course:practice -->` | build, break, explain |
+| `<!-- course:reveal -->` | optional: cheat sheets and solutions, shown only after the exercise |
+| `<!-- course:pass -->` | two to four pass criteria as a list |
+| `<!-- course:sources -->` | links, each with `(checked YYYY-MM-DD)` |
+
+Folded solutions are written as `> [!note]- Solution` in Obsidian or `<details>` elsewhere.
+
+## By hand, without Python
+
+- [ ] Every module in the progress file has a page and the other way round
+- [ ] Every page has the four required markers, two to four criteria and a dated source
+- [ ] Internal links lead somewhere, no `{{placeholder}}` is left
+- [ ] The next module exists, numbers are unique
+- [ ] Registration: `~/.become-an-expert/courses.json` holds `{"active": "<id>", "courses": [{"id": "<id>", "path": "<absolute path with forward slashes>"}]}`. Keep existing entries.

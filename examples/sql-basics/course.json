@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "sql-basics",
+  "title": "SQL without surprises",
+  "language": "en",
+  "progress": "progress.md",
+  "modules": "modules",
+  "lab": "lab",
+  "levels": ["Newcomer", "Reader", "Query builder", "Fault finder", "Analyst"],
+  "built": ["M01", "M02"]
+}

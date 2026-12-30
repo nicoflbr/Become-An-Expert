@@ -1,0 +1,32 @@
+# Progress
+
+**Next:** [[M01 {{Name}}]]
+
+## Modules
+
+A tick means: every pass criterion met without help.
+
+**Stage 1: {{Name}}**
+
+- [ ] [[M01 {{Name}}]]
+
+## Journal
+
+| Date | Module | Done without help | Gap | Review on |
+|---|---|---|---|---|
+
+Reviews after 2 days, 1 week and 1 month.
+
+## Starting point ({{YYYY-MM-DD}})
+
+| Topic | Level | Aim |
+|---|---|---|
+| {{Topic}} | {{what the level check showed}} | {{aim}} |
+
+## How this learner learns best
+
+- {{Preferences, known tools to compare with}}
+
+## Deadlines
+
+- {{Trials or offers that expire, or none}}
