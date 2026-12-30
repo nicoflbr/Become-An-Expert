@@ -10,6 +10,10 @@ A tick means: every pass criterion met without help.
 
 - [ ] [[M01 {{Name}}]]
 
+## Optional credentials
+
+- [ ] {{Name, provider}}
+
 ## Journal
 
 | Date | Module | Done without help | Gap | Review on |

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+- Every claim needs proof: `evidence.md` holds source, wording and date. `course.py sources` opens the sources and looks for the wording, and a course that fails is not registered
+- The tutor teaches only what is proven, looks up the rest first, and says when it does not know
+- Pictures, narrated videos with captions, and speech, made on your own computer
+- Optional certificates and free courses that fit the topic, with what they really prove
+- The course language is asked at the start
+
+Courses built with 0.1.0 keep working. They need an `evidence.md` before they can be registered again.
+
 ## 0.1.0
 
 - Skill `new-course`: researches, designs, builds and checks a course on any topic

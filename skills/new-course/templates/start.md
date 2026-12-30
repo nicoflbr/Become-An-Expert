@@ -5,6 +5,7 @@
 | File | What for |
 |---|---|
 | [[curriculum]] | order, overview, reasons |
+| [[evidence]] | proof for every claim: source, wording, date |
 | [[progress]] | status, reviews, journal |
 | `modules` | one page per module |
 | {{lab folder}} | exercises |

@@ -6,7 +6,9 @@
   start.md           goal, how a session runs, cost and safety
   curriculum.md      stages, modules, reasons, what was left out
   progress.md        checkboxes, journal, starting point
+  evidence.md        proof for every claim, see quality.md
   modules/M01 <Name>.md
+  media/             pictures, videos, speech; what they were made from in media/source/
   practice/          review cases, optional
 <lab>/               outside any synced folder
   01-<name>/         starter files, tests, solution/
@@ -38,6 +40,7 @@ File names may be translated, except `course.json`. The panel and the script rea
 - **Stage:** a line that is only bold: `**Stage 1: Foundation**`
 - **Module:** `- [ ] [[M01 Name]]`, with `[x]` once passed. Numbers are `M` and digits, unique across stages.
 - **Journal:** a table with exactly five columns: date, module, done without help, gap, review on. Write a pipe inside a cell as `\|`.
+- **Optional credentials:** `- [ ] Name, provider` without a module number. They give no points and are never the next module.
 - **Dates:** `2027-01-06` or `06.01.2027`. An empty last cell means nothing is left to review. The newest row of a module counts.
 
 Links are `[[M01 Name]]` for Obsidian, or `[M01 Name](<modules/M01 Name.md>)` elsewhere. Use one style per course.
@@ -61,5 +64,6 @@ Folded solutions are written as `> [!note]- Solution` in Obsidian or `<details>`
 - [ ] Every module in the progress file has a page and the other way round
 - [ ] Every page has the four required markers, two to four criteria and a dated source
 - [ ] Internal links lead somewhere, no `{{placeholder}}` is left
+- [ ] `evidence.md` has five columns and at least three proven claims per module, every source was opened and holds the quoted wording
 - [ ] The next module exists, numbers are unique
 - [ ] Registration: `~/.become-an-expert/courses.json` holds `{"active": "<id>", "courses": [{"id": "<id>", "path": "<absolute path with forward slashes>"}]}`. Keep existing entries.

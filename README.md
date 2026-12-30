@@ -13,6 +13,8 @@ A plugin for Claude Code that researches and builds a hands-on course on any top
   <a href="#why">Why</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="#is-it-true">Is it true?</a> ·
+  <a href="#pictures-videos-and-sound">Media</a> ·
   <a href="#the-panel">The panel</a> ·
   <a href="#faq">FAQ</a> ·
   <a href="#privacy">Privacy</a>
@@ -29,9 +31,10 @@ Asking an AI to explain something feels like learning. A week later little is le
 
 Become an Expert is built around what is missing:
 
-- **A researched course, not a chat.** Sources are read before a module is written. Every module links them with the date they were checked, and uncertain points are named as uncertain.
+- **Proof for every claim.** Nothing is taught from memory. Each claim is listed with its source, the wording found there and the date, or with the command that proves it. A script opens the sources and looks for that wording. Without proof, no course.
 - **A lab for any topic, with faults built in.** You build, predict, break and repair. Finding the planted fault is part of the course, in SQL as well as in a language or a craft.
 - **Fixed pass criteria.** You see from the start what counts. A module is passed when you meet its criteria without help, and half right is half right.
+- **Pictures, videos and sound.** Drawn, animated and spoken on your own computer, where they show more than words.
 - **Progress beside the chat.** Level, next module and due reviews stay in view while you learn.
 
 And what a good tutor does anyway: small hints instead of solutions, reviews after 2 days, 1 week and 1 month with new cases, no streaks and no pressure. A course is a folder of Markdown that belongs to you, readable anywhere, for example in Obsidian.
@@ -54,7 +57,7 @@ In the desktop app: **+** next to the prompt box, **Plugins**, **Add marketplace
 /become-an-expert:new-course I want to run a small company network safely on my own
 ```
 
-Claude asks a few questions, tests your level, researches, and shows you the outline. Nothing is built before you approve it.
+Claude asks a few questions, including the language of the course, tests your level, researches, and shows you the outline. Nothing is built before you approve it.
 
 **3. Learn.**
 
@@ -66,7 +69,7 @@ Claude asks a few questions, tests your level, researches, and shows you the out
 > Building a course is thorough on purpose and uses a noticeable part of your Claude usage. Learning sessions need far less.
 
 > [!IMPORTANT]
-> This is an early version (0.1). The parts are tested, but building a full course from start to finish has not been tried out yet. Please report what does not work.
+> This is an early version (0.2). The parts are tested, but building a full course from start to finish has not been tried out yet. Please report what does not work.
 
 ## How it works
 
@@ -92,6 +95,37 @@ It is not only for code. A lab is whatever lets you do the real thing safely: te
 
 Look at the [example course](examples/sql-basics/start.md): two modules on SQL with a lab whose tests fail until you repair the queries.
 
+Want something to show for it? Where they exist, the outline names certificates and free courses that fit the topic, what they really prove, and how to add them to LinkedIn. They are always optional.
+
+## Is it true?
+
+A learner cannot tell a wrong fact from a right one, so truth comes before everything else here.
+
+| When | What protects you |
+|---|---|
+| Writing | first the proof, then the sentence: official documentation, standards, laws and studies before blogs |
+| Risky claims | health, law, money, safety and disputed points need two independent proofs |
+| Checking | a script opens every source and looks for the quoted wording. Invented links and quotes are caught |
+| Reviewing | a sceptical pass through every page, picture, video and solution |
+| Learning | the tutor looks things up before stating them, says "I don't know for certain", and corrects the course openly |
+
+You can check it yourself: here is the [evidence file of the example](examples/sql-basics/evidence.md).
+
+## Pictures, videos and sound
+
+<img src="examples/sql-basics/media/m01-filter.png" alt="A picture from the example course: a filter has three answers, and only one of them keeps the row" width="620">
+
+The example course also has a [narrated video](examples/sql-basics/media/m01-story.mp4) of 56 seconds. Everything is made locally from a page Claude writes, nothing is uploaded.
+
+| You have | You get |
+|---|---|
+| Python and Edge, Chrome or Chromium | pictures and animated stories with captions |
+| a system voice for the course language | the stories are spoken, on Windows, macOS and Linux (espeak-ng) |
+| [ffmpeg](https://ffmpeg.org/) | the stories are `.mp4` files, otherwise pages that play in the browser |
+| none of these | diagrams in the text |
+
+The voice has been tried on Windows so far, macOS and Linux still need a test.
+
 ## The panel
 
 `/course` opens it, and a learning session opens it by itself.
@@ -109,7 +143,7 @@ It shows the time of this session, your level, the next module, due reviews and 
 
 **Can I have several courses?** Yes. The last one you built is active. Name another one when you start a session, and the tutor switches.
 
-**Can a course contain mistakes?** Yes. Claude can be wrong even with sources. The skills demand checks, dated sources and a sceptical review, which lowers the risk but does not remove it. For health, law, money and electricity, ask a professional.
+**Can a course contain mistakes?** Yes. Claude can be wrong even with sources. The evidence file, the script and the review lower the risk but do not remove it: a script finds an invented quote, not a misunderstood one. For health, law, money and electricity, ask a professional.
 
 **Will I really become an expert?** A course gives you a tested foundation and the habits of one. Real experience with real consequences still has to come on top.
 
@@ -119,7 +153,7 @@ It shows the time of this session, your level, the next module, due reviews and 
 
 ## Privacy
 
-The plugin sends nothing anywhere itself: no account, no telemetry. The panel reads your list of courses, the course description and the progress file, only while it is in use. What you type and what Claude reads goes to Claude as in any other session, and research uses the web. Keep passwords and confidential work data out of your courses.
+The plugin sends nothing anywhere itself: no account, no telemetry. The source check opens the web pages your course cites. The panel reads your list of courses, the course description and the progress file, only while it is in use. What you type and what Claude reads goes to Claude as in any other session, and research uses the web. Keep passwords and confidential work data out of your courses.
 
 ## Development
 

@@ -5,11 +5,11 @@ description: Builds a complete, researched, hands-on course on any topic, with m
 
 # Build a course
 
-The goal is that the learner **becomes an expert**: able to do the work, find faults, decide and explain, without help. Everything the course states must be true, because a learner cannot yet tell a wrong fact from a right one and will build on it.
+The goal is that the learner **becomes an expert**: able to do the work, find faults, decide and explain, without help. **Everything the course states must be true and proven**, because a learner cannot yet tell a wrong fact from a right one and will build on it. This is the first rule, above every other one here: rather teach less than teach something unproven.
 
 So the plan is where the effort goes. Research widely, verify, revise, and take as long as it needs. Do not trade quality for fewer tokens or a faster finish. Tell the learner once, before you start, that building takes a while and uses a good part of their usage, so the choice is theirs.
 
-Write the course in the learner's language. Talk to them in it too.
+Talk to the learner in their language. The course language is their choice, see step 1.
 
 ## 1. Understand the learner
 
@@ -18,6 +18,7 @@ Ask one thing at a time, few words needed to answer. Skip what the conversation 
 - **Goal:** What should they be able to do at the end, and what for (job, exam, hobby, project)?
 - **Start:** What do they already do well? Existing knowledge is a bridge: someone who knows PowerShell learns Python fastest by comparison.
 - **Level check:** four or five short questions from the field, from basic to hard. Do not teach yet. Self-assessment is unreliable, answers are not. Record the result as the starting point.
+- **Language:** in which language should the course be written? Suggest the one they are using. If most sources, tools or exams use another one, offer to keep the technical terms in it, with a translation at first use. Pictures, videos and voice follow the same choice.
 - **Limits:** money, equipment, operating system, health or legal limits. Time only if there is a deadline.
 - **Place:** a folder for the course (an Obsidian vault works well) and a separate one for the lab. Keep the lab out of OneDrive, Dropbox and iCloud: sync locks files, and labs can hold secrets.
 
@@ -28,18 +29,21 @@ Read `references/quality.md` first, it sets the rules for facts. Then find out:
 - What do practitioners in this field really do, and what separates an expert from someone competent? Use job profiles, exam objectives, standards, professional bodies, established textbooks and course outlines.
 - Which misconceptions and mistakes are typical? They become exercises.
 - What is current? Versions, prices, laws and recommendations change.
+- Which certificates or free courses fit, for those who want proof? Read `references/credentials.md`.
 
 If a research skill or subagents are available and permitted, use them for breadth. Verify the claims you keep yourself.
 
 ## 3. Design
 
-Read `references/blueprint.md`. Draft stages, modules, order and pass criteria, then attack the draft as a sceptical expert would and revise it. Show the learner the outline in one compact table: stages, modules, what they can do afterwards, cost, and what was left out on purpose. **Get their approval before building.** Changing an outline is cheap, changing twenty finished modules is not.
+Read `references/blueprint.md`. Draft stages, modules, order and pass criteria, then attack the draft as a sceptical expert would and revise it. Show the learner the outline in one compact table: stages, modules, what they can do afterwards, cost, optional certificates, and what was left out on purpose. **Get their approval before building.** Changing an outline is cheap, changing twenty finished modules is not.
 
 ## 4. Build
 
 Read `references/course-format.md` for files and structure, and start from `templates/`. The format matters because the panel and the tutor read it.
 
-Write every module page completely, not only the first ones. Build and test the labs stage by stage, starting with stage 1. If the work spans sessions, finish whole modules and note in `course.json` under `built` which labs exist, so another session can continue.
+Write every module page completely, not only the first ones, and its rows in `evidence.md` at the same time: first the proof, then the sentence.
+
+Read `references/media.md` for pictures, videos and speech. Build and test the labs stage by stage, starting with stage 1. If the work spans sessions, finish whole modules and note in `course.json` under `built` which labs exist, so another session can continue.
 
 A lab is whatever lets the learner do the real thing in a safe place:
 
@@ -60,7 +64,9 @@ For medicine, law, finance, electricity and similar fields, say in the course wh
 python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" check "<course folder>"
 ```
 
-Fix everything it reports. It checks structure, not truth, so also do the final review in `references/quality.md`. Without Python, go through the list in `references/course-format.md` by hand.
+Then the same with `sources` instead of `check`: it opens every source and looks for the wording you quoted. Open by hand what it cannot read.
+
+Fix everything both report. **Never** change a quote just to make it pass: a missing wording means the claim is unproven. The script cannot judge whether a source supports a claim, so also do the final review in `references/quality.md`. Without Python, go through the list in `references/course-format.md` by hand.
 
 ## 6. Hand over
 
@@ -68,6 +74,6 @@ Fix everything it reports. It checks structure, not truth, so also do the final 
 python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" register "<course folder>"
 ```
 
-This makes the course known to the panel and the tutor. It writes only `~/.become-an-expert/courses.json`.
+This runs both checks again, refuses a course that fails, and makes it known to the panel and the tutor. It writes only `~/.become-an-expert/courses.json`.
 
 Tell the learner in a few sentences what was built, what you could not verify, and how to begin: `/become-an-expert:learn` starts a session, `/course` shows the panel.

@@ -5,7 +5,7 @@
 <!-- course:goal -->
 **Afterwards you can** {{ability}}. **Why:** {{where it matters in practice}}
 
-{{One diagram, only what the first task needs}}
+{{One picture or diagram, only what the first task needs}}
 
 <!-- course:practice -->
 ## Build
@@ -23,7 +23,7 @@
 <!-- course:reveal -->
 ## Cheat sheet, only after the exercise
 
-{{Summary}}
+{{Summary, cheat sheet picture, video if it would give the exercise away}}
 
 <!-- course:pass -->
 ## Passed when

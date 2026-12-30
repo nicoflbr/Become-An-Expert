@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The guest nobody could place</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { width: 1280px; height: 720px; overflow: hidden; background: linear-gradient(135deg, #1b3140, #111a24); color: #fff; font: 600 26px system-ui, "Segoe UI", sans-serif }
+  .a { position: absolute }
+  .person { width: 92px; text-align: center }
+  .person::before { content: ""; display: block; width: 72px; height: 72px; margin: 0 auto -8px; border-radius: 50%; background: #f0c49b }
+  .person::after { content: attr(data-name); display: block; height: 104px; padding-top: 34px; border-radius: 34px 34px 10px 10px; background: var(--c); font-size: 24px }
+  .list { width: 330px; padding: 24px 30px; border-radius: 12px; background: #f6f1e4; color: #223; line-height: 1.7 }
+  .list h2 { font-size: 26px; border-bottom: 2px solid #c9bfa4 }
+  .say { padding: 14px 24px; border-radius: 22px; background: #fff; color: #223 }
+  .big { width: 100%; text-align: center; font-size: 52px }
+  .in { animation: in .5s both } .walk { animation: walk 1.6s both } .shake { animation: shake .5s both }
+  @keyframes in { from { opacity: 0; transform: translateY(24px) } }
+  @keyframes walk { from { transform: translateX(-420px) } }
+  @keyframes shake { 25%, 75% { transform: translateX(-14px) } 50% { transform: translateX(14px) } }
+</style>
+
+<section data-say="A party. At the door stands a guard with a list of people who may not come in.">
+  <div class="a person" data-name="Guard" style="--c:#2c5a8f;left:760px;top:250px"></div>
+  <div class="a list in" style="left:890px;top:200px;animation-delay:2.2s"><h2>Not allowed</h2>Ada<br>Ben</div>
+</section>
+
+<section data-say="Cleo arrives. She is not Ada, and she is not Ben. So she may come in.">
+  <div class="a person walk" data-name="Cleo" style="--c:#26744f;left:520px;top:250px"></div>
+  <div class="a person" data-name="Guard" style="--c:#2c5a8f;left:760px;top:250px"></div>
+  <div class="a list" style="left:890px;top:200px"><h2>Not allowed</h2>Ada<br>Ben</div>
+  <div class="a say in" style="left:560px;top:140px;animation-delay:4.4s">Welcome!</div>
+</section>
+
+<section data-say="Now somebody adds a third line. It holds no name, only a question mark.">
+  <div class="a person" data-name="Guard" style="--c:#2c5a8f;left:760px;top:250px"></div>
+  <div class="a list" style="left:890px;top:200px"><h2>Not allowed</h2>Ada<br>Ben<br><span class="in" style="display:inline-block;color:#b0352c;animation-delay:1.4s">? unknown</span></div>
+</section>
+
+<section data-say="Dan arrives. Is he the unknown person? The guard cannot say yes, and he cannot say no. He lets in only people he is sure about. So Dan stays outside.">
+  <div class="a person walk" data-name="Dan" style="--c:#946013;left:520px;top:250px"></div>
+  <div class="a person shake" data-name="Guard" style="--c:#2c5a8f;left:760px;top:250px;animation-delay:3.4s"></div>
+  <div class="a list" style="left:890px;top:200px"><h2>Not allowed</h2>Ada<br>Ben<br><span style="color:#b0352c">? unknown</span></div>
+  <div class="a say in" style="left:560px;top:140px;animation-delay:3.4s">I don't know.</div>
+</section>
+
+<section data-say="With one unknown line on the list, nobody new gets in. No error, no warning. Just an empty room.">
+  <div class="a big in" style="top:220px;color:#f0b63f">One unknown line</div>
+  <div class="a big in" style="top:320px;color:#a98be0;animation-delay:2.4s">and nobody new gets in</div>
+</section>
+
+<section data-say="In a database the unknown line is a NULL. Where in your query could such a list be hiding?">
+  <div class="a big in" style="top:220px;color:#7fd0a0">? = NULL</div>
+  <div class="a big in" style="top:320px;animation-delay:2.6s">Where is your list?</div>
+</section>
+</html>

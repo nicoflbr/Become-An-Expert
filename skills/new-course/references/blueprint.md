@@ -21,7 +21,7 @@ Small topics need one stage and four modules, large ones three stages and twenty
 
 A module fits one to three sessions and follows this path:
 
-1. **Look:** one picture or diagram, only what the first task needs.
+1. **Look:** one picture or diagram, only what the first task needs. See `media.md`.
 2. **Recall:** short questions about earlier modules.
 3. **Build:** do it, and predict the result before every test. A wrong prediction is where learning happens.
 4. **Break:** faults to plant and find. Experts are recognised by how they search, not by how they build.
@@ -35,5 +35,6 @@ A module fits one to three sessions and follows this path:
 - **Spaced review** after 2 days, 1 week and 1 month, with new cases instead of the old question. Write some for every module, with folded solutions.
 - **Interleaving:** later modules use earlier ones, so old knowledge gets work instead of a repetition.
 - **No dates and no streaks.** A module is finished when the criteria are met. A break is not a setback.
+- **Outside proof, optional:** certificates and free courses that fit, see `credentials.md`.
 - **Free path first.** Every module can be passed without paying. Paid or expiring offers are optional, with cost, end date and clean-up.
 - **Levels:** eight to twelve titles from the field, from newcomer to the role in the goal. The panel shows them.

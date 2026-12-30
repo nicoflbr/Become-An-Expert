@@ -8,6 +8,7 @@ This is a small example course. It shows the format, two modules are enough for 
 |---|---|
 | [curriculum](curriculum.md) | order and reasons |
 | [progress](progress.md) | status, reviews, journal |
+| [evidence](evidence.md) | proof for every claim: source, wording, date |
 | `lab` | exercises, run locally with Python, no database server needed |
 
 ## Cost and safety
