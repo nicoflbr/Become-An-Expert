@@ -1,16 +1,18 @@
 """Checks a course folder and makes it known to the panel and the tutor.
 
     python course.py check <course folder>      structure and evidence, offline
-    python course.py sources <course folder>    opens every source and looks for the quoted wording
+    python course.py sources <course folder> [M07]   opens every source and looks for the quoted wording
+    python course.py labs <course folder> [M07]      runs the tests named in course.json in a copy of the lab
     python course.py show <url> <words>          what a page says around these words, to quote it
     python course.py skills <course folder>      which skills the learner has shown and kept
-    python course.py register <course folder>
+    python course.py register <course folder> [--without-second-check]
     python course.py use <id>
     python course.py list
     python course.py menu                       what can be learned now, in every registered course
 
-`register` runs both checks first and refuses a course that fails.
-Standard library only. The only file it writes is ~/.become-an-expert/courses.json.
+`register` runs all three checks first and refuses a course that fails, or that
+no fresh reader has read. `labs` runs commands from course.json, so use it and
+`register` only on courses you trust. Standard library only. The only file it writes is ~/.become-an-expert/courses.json.
 """
 
 import html
@@ -18,8 +20,11 @@ import http.client
 import json
 import os
 import re
+import shutil
 import socket
+import subprocess
 import sys
+import tempfile
 import time
 import unicodedata
 import urllib.error
@@ -42,9 +47,14 @@ MATH = re.compile(r"\$\$.*?\$\$|\$[^$\n]+\$", re.S)
 # Scripts written without spaces: every character counts as a word.
 UNSPACED = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
 WORD = re.compile(rf"(?:(?<!\w)[-\u2212])?\d+(?:[.,:]\d+)*|[{UNSPACED}]|[^\W\d_{UNSPACED}]+")
-PAGE_SECONDS, PAGE_BYTES = 45, 30_000_000
+PAGE_SECONDS, PAGE_BYTES, RETRY_SECONDS = 45, 30_000_000, 4
 VIDEO_SITES = {"youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com"}
 KEPT_DAYS = 28  # reviews run over 2 days, 1 week and 1 month
+FRESH_DAYS = 90  # older evidence is checked again before a module is taught
+SECOND = re.compile(r"<!--\s*course:second-check\b(.*?)-->", re.S)
+LAB_SECONDS = 120
+# Never copied: large, or likely to hold secrets.
+NOT_COPIED = (".git", ".venv", "node_modules", "__pycache__", ".terraform", ".env*", "*.tfstate*", "*.tfvars*", "*.pem", "*.key")
 
 
 class Unusable(Exception):
@@ -58,6 +68,15 @@ def registry_file():
 def plain(line):
     line = WIKI.sub(lambda m: m.group(2) or m.group(1), line)
     return LINK.sub(r"\1", line).strip()
+
+
+def page_name(line):
+    """The page a list entry points to. The label may be shorter than the name."""
+    if found := WIKI.search(line):
+        return found[1].split("#")[0].strip().split("/")[-1].removesuffix(".md")
+    if found := LINK.search(line):
+        return unquote(found[2].strip("<>").split("#")[0]).split("/")[-1].removesuffix(".md")
+    return ""
 
 
 def iso_date(text):
@@ -95,6 +114,15 @@ def read_course(folder):
     for key in ("levels", "built", "planned"):
         if key in course and not (isinstance(course[key], list) and all(isinstance(x, str) for x in course[key])):
             raise Unusable(f"course.json: {key} must be a list of texts")
+    helped = course.get("helped", {})
+    if not (isinstance(helped, dict) and all(isinstance(x, str) and x.strip() for x in helped.values())):
+        raise Unusable('course.json: helped must be like {"M01": "what was done with hints"}')
+    tests = course.get("tests", {})
+    if not (isinstance(tests, dict) and all(
+        isinstance(x, dict) and isinstance(x.get("run"), list) and x["run"] and all(isinstance(a, str) for a in x["run"])
+        and all(isinstance(x.get(k, ""), str) and ".." not in Path(x.get(k, "")).parts and not Path(x.get(k, "")).is_absolute()
+                for k in ("folder", "solution")) for x in tests.values())):
+        raise Unusable('course.json: tests must be like {"M01": {"folder": "01-name", "run": ["python", "-m", "unittest"], "solution": "solution"}}')
     skills = course.get("skills", [])
     if not (isinstance(skills, list) and all(
         isinstance(s, dict) and isinstance(s.get("name"), str) and s["name"].strip()
@@ -143,6 +171,8 @@ def skill_states(folder):
         for nr in skill["modules"]:
             if nr not in passed:
                 missing.append(f"{nr} is not passed")
+            elif nr in course.get("helped", {}):
+                missing.append(f"{nr} was partly done with hints: {course['helped'][nr]}")
             elif review.get(nr):
                 missing.append(f"{nr} has a review on {review[nr]}")
             elif nr not in days or (max(days[nr]) - min(days[nr])).days < KEPT_DAYS:
@@ -151,9 +181,9 @@ def skill_states(folder):
     return states
 
 
-def check_progress(text, problems):
-    """Returns the modules as {number: full name}."""
-    modules, following, learned = {}, None, []
+def check_progress(text, problems, hints):
+    """Returns (modules as {number: name of the page}, numbers of the passed ones)."""
+    modules, following, learned, passed, last = {}, None, [], [], {}
     for raw in text.splitlines():
         line = plain(raw)
         found = MODULE.match(line)
@@ -161,7 +191,11 @@ def check_progress(text, problems):
             nr, name = found.groups()
             if nr in modules:
                 problems.append(f"progress: {nr} appears twice")
-            modules[nr] = f"{nr} {name}"
+            modules[nr] = page_name(raw) or f"{nr} {name}"
+            if line[3] in "xX":
+                passed.append(nr)
+        elif re.match(r"^\s*[-*+]\s*\[[^\]]{0,2}\]\s*\[{0,2}M\d+\b", raw):
+            problems.append(f"progress: not readable as a module, write `- [ ] ` or `- [x] `: {raw.strip()[:60]}")
         lead = re.match(r"^\*\*[^*]+:\*\*\s*(.+)$", line)
         if lead and following is None:
             number = re.search(r"M\d+", lead.group(1))
@@ -173,6 +207,8 @@ def check_progress(text, problems):
                 problems.append(f"progress: journal row needs 5 columns, has {len(cells)}: {raw[:60]}")
             elif not iso_date(cells[0]) or (cells[4] and not iso_date(cells[4])):
                 problems.append(f"progress: journal row with an unreadable date: {raw[:60]}")
+            else:
+                last[learned[-1]] = cells
     if not modules:
         problems.append("progress: no modules found")
     for nr in dict.fromkeys(learned):
@@ -182,7 +218,20 @@ def check_progress(text, problems):
         problems.append(f"progress: next module {following} does not exist")
     if not following and re.search(r"^- \[ \] \[{1,2}M\d+ ", text, re.M):
         problems.append("progress: no line names the next module")
-    return modules
+    if following in passed and len(passed) < len(modules):
+        problems.append(f"progress: next module {following} is already passed")
+    days = {}
+    for nr, day, _ in journal(text):
+        days.setdefault(nr, []).append(day)
+    for nr in passed:
+        if nr not in days:
+            problems.append(f"progress: {nr} is ticked, but the journal has no row for it")
+        elif nr in last and not last[nr][4]:
+            if last[nr][3]:
+                hints.append(f"{nr} is passed and has a gap in its newest journal row, but no review date")
+            elif (max(days[nr]) - min(days[nr])).days < KEPT_DAYS:
+                hints.append(f"{nr} is passed, but has no review date before {KEPT_DAYS} days are over")
+    return modules, passed
 
 
 def evidence_rows(text):
@@ -213,12 +262,56 @@ def wordings(cell):
     return [w.strip(" \"'“”„«»") for w in re.split(r"<br\s*/?>", cell) if w.strip()]
 
 
-def check_evidence(folder, course, modules, planned, problems):
+def second_checks(text, problems):
+    """Reads `<!-- course:second-check 2026-12-30 M01-M04 M07 open=0 -->` as {module: open findings}."""
+    done = {}
+    for found in SECOND.finditer(text):
+        parts = re.fullmatch(r"\s*(\S+)((?:\s+M\d+(?:-M\d+)?)+)\s+open=(\d+)\s*", found[1])
+        day = iso_date(parts[1]) if parts else None
+        if not day or day > date.today():
+            problems.append(f"evidence: unreadable second check, write `<!-- course:second-check 2026-12-30 M01-M04 open=0 -->`: {found[0][:80]}")
+            continue
+        for first, end in re.findall(r"M(\d+)(?:-M(\d+))?", parts[2]):
+            for number in range(int(first), int(end or first) + 1):
+                done[f"M{number:0{len(first)}}"] = int(parts[3])
+    return done
+
+
+def unread(folder):
+    """What stands against handing the course over: modules no fresh reader has read, and open findings."""
+    course = read_course(folder)
+    file = folder / course.get("evidence", "evidence.md")
+    modules, _ = check_progress(read(folder / course.get("progress", "progress.md")), [], [])
+    done = second_checks(read(file) if file.is_file() else "", [])
+    missing = [nr for nr in modules if nr not in done and nr not in course.get("planned", [])]
+    still = [nr for nr, count in done.items() if count and nr in modules]
+    return ([f"no second check by a fresh reader: {', '.join(missing)}"] if missing else []) + (
+        [f"the second check left findings open: {', '.join(still)}"] if still else [])
+
+
+def oldest(folder, course):
+    """The oldest day on which evidence or a source of a module was checked, as {module: date}."""
+    file, days = folder / course.get("evidence", "evidence.md"), {}
+    for _, cells in evidence_rows(read(file)) if file.is_file() else ():
+        found = re.match(r"M\d+", plain(cells[0])) if len(cells) == 5 else None
+        when = checked_on(cells[4])[0] if found else None
+        if when:
+            days[found[0]] = min(when, days.get(found[0], when))
+    for page in (folder / course.get("modules", "modules")).glob("M*.md"):
+        nr = re.match(r"M\d*", page.stem)[0]
+        for day in re.findall(r"\d{4}-\d{2}-\d{2}", URL.sub("", section(read(page), "sources") or "")):
+            if when := iso_date(day):
+                days[nr] = min(when, days.get(nr, when))
+    return days
+
+
+def check_evidence(folder, course, modules, planned, problems, hints):
     file = folder / course.get("evidence", "evidence.md")
     if not file.is_file():
         problems.append(f"{file.name} is missing: no claim is taught without evidence")
         return
-    count = dict.fromkeys(modules, 0)
+    count, seen, risky = dict.fromkeys(modules, 0), set(), 0
+    second_checks(read(file), problems)
     for raw, cells in evidence_rows(read(file)):
         where = f"evidence: {raw[:70]}"
         if len(cells) != 5:
@@ -231,7 +324,10 @@ def check_evidence(folder, course, modules, planned, problems):
             problems.append(f"{where}: starts with no module number, or - for the whole course")
         elif nr and nr not in modules:
             problems.append(f"{where}: module does not exist")
+        elif nr and (same := (nr, *words(claim))) in seen:
+            problems.append(f"{where}: the same claim stands there twice")
         elif nr:
+            seen.add(same)
             count[nr] += 1
         links, ran = URL.findall(evidence), bool(re.search(r"`[^`]+`", evidence))
         quotes = wordings(wording)
@@ -247,8 +343,13 @@ def check_evidence(folder, course, modules, planned, problems):
         for quote in quotes[: len(links)]:
             if len(words(quote)) < 3 or len(quote.split()) > 15:
                 problems.append(f"{where}: quote a phrase of 3 to 15 words: {quote[:40]}")
+        risky += claim.startswith("!")
         if claim.startswith("!") and len({site(u) for u in links}) + ran < 2:
             problems.append(f"{where}: a risky claim needs two independent proofs")
+        elif claim.startswith("!") and not ran and len({tuple(words(q)) for q in quotes[: len(links)]}) < 2:
+            problems.append(f"{where}: the same text on two sites is one proof, add one by another author")
+    if len(seen) >= 10 and not risky:
+        hints.append("no claim is marked with ! as risky. Is there really none about health, law, money, safety or data loss?")
     for nr, rows in count.items():
         if rows < 3 and nr not in planned:
             problems.append(f"evidence: {nr} has {rows} proven claims, needs at least 3")
@@ -298,16 +399,30 @@ def fetch(url):
     return (text, "") if len(text) > 300 else ("", "shows no text without a browser")
 
 
-def check_sources(folder):
-    """Returns (problems, hints). A quoted wording that is not on the page is a problem."""
+def fetch_all(urls):
+    """Opens all pages at once, then asks busy sites again, one after the other."""
+    with ThreadPoolExecutor(8) as pool:
+        results = dict(zip(urls, pool.map(fetch, urls)))
+    until = time.monotonic() + PAGE_SECONDS
+    for url, (_, trouble) in results.items():
+        if trouble in ("answered 429", "answered 503") and time.monotonic() < until:
+            time.sleep(RETRY_SECONDS)
+            results[url] = fetch(url)
+    return results
+
+
+def check_sources(folder, only=None):
+    """Returns (problems, hints). A quoted wording that is not on the page is a problem. `only`: one module."""
     problems, hints, quotes, by_hand = [], [], {}, set()
     course = read_course(folder)
     for page in folder.rglob("*.md"):
+        if only and not re.match(rf"{only}\b", page.stem):
+            continue
         for url in URL.findall(CODE.sub("", read(page))):
             quotes.setdefault(url, [])
     evidence, commands = folder / course.get("evidence", "evidence.md"), 0
     for _, cells in evidence_rows(read(evidence)) if evidence.is_file() else ():
-        if len(cells) != 5:
+        if len(cells) != 5 or only and not re.match(rf"{only}\b", plain(cells[0])):
             continue
         links = URL.findall(cells[2])
         commands += len(wordings(cells[3])) > len(links) or not links
@@ -315,22 +430,63 @@ def check_sources(folder):
             quotes.setdefault(url, []).append(quote)
             if checked_on(cells[4])[1]:
                 by_hand.add(url)
-    with ThreadPoolExecutor(8) as pool:
-        results = list(pool.map(fetch, quotes))
-    online = any(not trouble or trouble == "gone" or trouble.startswith("answered") for _, trouble in results)
-    for (url, wanted), (text, trouble) in zip(quotes.items(), results):
+    results = fetch_all(quotes)
+    online = any(not trouble or trouble == "gone" or trouble.startswith("answered") for _, trouble in results.values())
+    if any(quotes.values()) and all(t == "no such site" or t.startswith("could not be opened") for _, t in results.values()):
+        return ["no source could be opened. Is the internet connection working? Try again later"], []
+    for url, wanted in quotes.items():
+        text, trouble = results[url]
         if trouble == "gone" or trouble == "no such site" and online:
             problems.append(f"source does not exist: {url}")
+        elif trouble in ("answered 429", "answered 503") and wanted and url not in by_hand:
+            problems.append(f"this site is busy ({trouble}), try again in a few minutes. If it stays so, open it, compare the wording and write 'by hand' after the date: {url}")
         elif trouble and wanted and url not in by_hand:
             problems.append(f"the script cannot read this source ({trouble}). Open it, compare the wording, then write 'by hand' after the date: {url}")
         elif trouble:
-            hints.append(f"not read by the script, {trouble}: {url}")
+            hints.append(f"not read by the script, {trouble}{', so only a person can confirm the wording' if wanted else ''}: {url}")
         else:
             page = f" {' '.join(words(text))} "
             problems += [f"wording not found at {url}: {q}" for q in wanted if f" {' '.join(words(q))} " not in page]
     if commands:
         hints.append(f"{commands} proofs are commands, which this script does not run")
     return problems, hints
+
+
+def check_labs(folder, only=None):
+    """Runs the declared tests in a copy: the starter must fail, the solution must pass."""
+    course = read_course(folder)
+    lab = lab_path(folder, course)
+    learned = {nr for nr, _, _ in journal(read(folder / course.get("progress", "progress.md")))}
+    wanted = {nr: x for nr, x in course.get("tests", {}).items() if only in (None, nr)}
+    if not wanted or not lab:
+        return [], ["no lab tests are named in course.json, so none were run"]
+
+    def run(nr, entry):
+        with tempfile.TemporaryDirectory(prefix="course-lab-", ignore_cleanup_errors=True) as temporary:
+            copy = Path(temporary) / "lab"
+            shutil.copytree(lab / entry.get("folder", ""), copy, ignore=shutil.ignore_patterns(*NOT_COPIED))
+            command = [sys.executable if a in ("python", "python3") else a for a in entry["run"]]
+
+            def passes():
+                return not subprocess.run(command, cwd=copy, stdin=subprocess.DEVNULL, capture_output=True, timeout=LAB_SECONDS).returncode
+
+            # Once the learner has worked on it, the exercise may well be solved.
+            if nr not in learned and passes():
+                return f"{nr}: the tests pass before anything was solved"
+            shutil.copytree(copy / entry.get("solution", "solution"), copy, dirs_exist_ok=True)
+            return "" if passes() else f"{nr}: the solution does not pass its tests: {' '.join(entry['run'])}"
+
+    def attempt(item):
+        try:
+            return run(*item)
+        except subprocess.TimeoutExpired:
+            return f"{item[0]}: the tests took longer than {LAB_SECONDS} seconds"
+        except (OSError, shutil.Error) as error:
+            return f"{item[0]}: the tests could not be run: {error}"
+
+    with ThreadPoolExecutor(4) as pool:
+        problems = [p for p in pool.map(attempt, wanted.items()) if p]
+    return problems, [] if problems else [f"lab tests run in a copy: {', '.join(wanted)}"]
 
 
 def show(url, wanted):
@@ -350,6 +506,8 @@ def check_module(name, text, problems):
     for marker in REQUIRED:
         if section(text, marker) is None:
             problems.append(f"{name}: marker course:{marker} is missing")
+        elif marker in ("goal", "practice") and not words(re.sub(r"^#.*$|<!--.*?-->", "", section(text, marker), flags=re.M)):
+            problems.append(f"{name}: section course:{marker} is empty")
     criteria = re.findall(r"^- *(.*)$", section(text, "pass") or "", re.M)
     if not all(c.strip() for c in criteria):
         problems.append(f"{name}: a pass criterion is empty")
@@ -361,8 +519,11 @@ def check_module(name, text, problems):
         if not lines:
             problems.append(f"{name}: no source with a link")
         for line in lines:
-            if not re.search(r"\d{4}-\d{2}-\d{2}", line):
+            days = re.findall(r"\d{4}-\d{2}-\d{2}", URL.sub("", line))
+            if not days:
                 problems.append(f"{name}: source without the date it was checked: {line.strip()[:60]}")
+            elif not iso_date(days[-1]) or iso_date(days[-1]) > date.today():
+                problems.append(f"{name}: source with an impossible date {days[-1]}: {line.strip()[:60]}")
 
 
 def check_links(page, folder, text, problems, planned=()):
@@ -402,7 +563,7 @@ def check_folder(folder):
         problems.append("course.json: id must be lower case with hyphens")
 
     progress = folder / course.get("progress", "progress.md")
-    modules = check_progress(read(progress), problems) if progress.is_file() else {}
+    modules, passed = check_progress(read(progress), problems, hints) if progress.is_file() else ({}, [])
     if not progress.is_file():
         problems.append(f"{progress.name} is missing")
 
@@ -416,7 +577,7 @@ def check_folder(folder):
             problems.append(f"{modules[nr]}: has a page, so take it out of planned")
     if modules and len(planned) >= len(modules):
         problems.append("course.json: every module is only planned")
-    check_evidence(folder, course, modules, planned, problems)
+    check_evidence(folder, course, modules, planned, problems, hints)
 
     for nr, name in modules.items():
         if name not in pages and nr not in planned:
@@ -440,6 +601,17 @@ def check_folder(folder):
     for nr in course.get("built", []):
         if nr not in modules:
             problems.append(f"course.json: built names {nr}, which does not exist")
+    for key in ("helped", "tests"):
+        for nr in course.get(key, {}):
+            if nr not in modules:
+                problems.append(f"course.json: {key} names {nr}, which does not exist")
+    for nr, entry in course.get("tests", {}).items():
+        solution = (lab or folder) / entry.get("folder", "") / entry.get("solution", "solution")
+        if not lab or not solution.is_dir() or not any(solution.iterdir()):
+            problems.append(f"{nr}: no solution found at {solution}")
+    untested = [nr for nr in course.get("built", []) if nr in modules and nr not in course.get("tests", {})]
+    if lab and untested:
+        hints.append(f"no lab test named in course.json, so only a person can check these exercises: {', '.join(untested)}")
     for skill in course.get("skills", []):
         for nr in skill["modules"]:
             if nr not in modules:
@@ -449,6 +621,11 @@ def check_folder(folder):
     waiting = [nr for nr in modules if nr not in [*course.get("built", []), *planned]]
     if waiting:
         hints.append(f"exercises not built yet: {', '.join(waiting)}")
+    old = [nr for nr, day in oldest(folder, course).items() if nr in modules and nr not in passed and (date.today() - day).days > FRESH_DAYS]
+    if old:
+        hints.append(f"evidence older than {FRESH_DAYS} days, check it again before teaching: {', '.join(old)}")
+    if progress.is_file():
+        hints += unread(folder)
     return problems, hints
 
 
@@ -500,6 +677,12 @@ def menu(today=None):
         yield f"{'*' if entry['id'] == data['active'] else ' '} {entry['id']}: {course.get('title', entry['id'])}, {len(passed)} of {len(modules)} passed"
         yield f"    due today: {'; '.join(due) or 'nothing'}"
         yield f"    next: {modules.get(lead[1], lead[1]) if lead else 'nothing'}"
+        try:
+            days = oldest(folder, course)
+        except Unusable:
+            days = {}
+        if old := [nr for nr, day in days.items() if nr in modules and nr not in passed and (today - day).days > FRESH_DAYS]:
+            yield f"    check evidence again before teaching: {', '.join(old)}"
         yield from shown
 
 
@@ -525,26 +708,42 @@ def use(course_id):
     print(f"Active: {course_id}")
 
 
+def report(folder, command, only=None):
+    """Prints what the checks found. Returns 1 if something has to be repaired."""
+    problems, hints = check(folder)
+    if not problems and only and only not in check_progress(read(folder / read_course(folder).get("progress", "progress.md")), [], [])[0]:
+        problems = [f"{only} does not exist"]
+    for name, run in (("sources", check_sources), ("labs", check_labs)):
+        if command in (name, "register") and not problems:
+            problems, more = run(folder, only)
+            hints += more
+    for line in problems:
+        print(f"ERROR  {line}")
+    for line in hints:
+        print(f"NOTE   {line}")
+    if problems:
+        return 1
+    print("Structure and evidence rows are complete.")
+    if command in ("sources", "register"):
+        print("Sources: every quoted wording was found, or was compared by hand.")
+    return 0
+
+
 def main(arguments):
     sys.stdout.reconfigure(encoding="utf-8")
     match arguments:
-        case ["check" | "sources" | "register" as command, path]:
+        case ["check" | "sources" | "labs" as command, path, *only] if len(only) < 2 and all(re.fullmatch(r"M\d+", x) for x in only):
+            return report(Path(path).expanduser().resolve(), command, *only)
+        case ["register", path, *flag] if flag in ([], ["--without-second-check"]):
             folder = Path(path).expanduser().resolve()
-            problems, hints = check(folder)
-            if command != "check" and not problems:
-                problems, more = check_sources(folder)
-                hints += more
-            for line in problems:
-                print(f"ERROR  {line}")
-            for line in hints:
-                print(f"NOTE   {line}")
-            if problems:
+            if report(folder, "register"):
                 return 1
-            print("Structure and evidence rows are complete.")
-            if command != "check":
-                print("Sources: every quoted wording was found, or was compared by hand.")
-            if command == "register":
-                register(folder)
+            if not flag and (missing := unread(folder)):
+                for line in missing:
+                    print(f"ERROR  {line}")
+                print("Do it as references/second-check.md says. Not possible now? Add --without-second-check and tell the learner.")
+                return 1
+            register(folder)
         case ["show", url, *wanted] if wanted:
             return show(url, " ".join(wanted))
         case ["skills", path]:

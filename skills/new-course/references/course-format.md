@@ -32,11 +32,12 @@ File names may be translated, except `course.json`. The panel and the script rea
   "levels": ["Newcomer", "Reader", "Query builder"],
   "built": ["M01", "M02"],
   "planned": ["M03"],
+  "tests": { "M01": { "folder": "01-null", "run": ["python", "-m", "unittest"], "solution": "solution" } },
   "skills": [{ "name": "SQL", "modules": ["M01", "M02", "M03"] }]
 }
 ```
 
-`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `goal` is one sentence and appears on the learning record. Only if the learner wants it, `learner` holds a name and `works` a list of own work for that record. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, links to them are allowed, and they are never taught before they are written. `skills`, optional, names what the learner can add to a profile once all listed modules are passed and kept, see credentials.md. The tutor adds `"offered": true` after asking.
+`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `goal` is one sentence and appears on the learning record. Only if the learner wants it, `learner` holds a name and `works` a list of own work for that record. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, links to them are allowed, and they are never taught before they are written. `tests`, optional, says how the script can test a lab: `folder` inside the lab, the command as a list, and the folder with the solution inside `folder`. It works in a temporary copy without files that may hold secrets: first the starter, which must fail as long as the learner has not begun, then with the solution copied over it, which must pass. Labs without such tests are listed as checked by a person only. `helped`, optional, names what a passed module still owes, such as `{"M01": "the last query"}`: the tutor sets it, the learning record shows it. `skills`, optional, names what the learner can add to a profile once all listed modules are passed and kept, see credentials.md. The tutor adds `"offered": true` after asking.
 
 ## Progress file
 
@@ -61,6 +62,8 @@ The file is named like the module. Headings are free, hidden markers tell the sc
 | `<!-- course:pass -->` | two to four pass criteria as a list |
 | `<!-- course:sources -->` | links, each with `(checked YYYY-MM-DD)` |
 
+In `evidence.md`, below the table, `<!-- course:second-check 2026-12-30 M01-M04 M07 open=0 -->` says which modules a fresh reader has checked and how many findings are open. The sentence for people stands below it, see second-check.md.
+
 A section ends at the next marker. `<!-- course:extra -->` starts anything that belongs to none of them, such as notes after the pass criteria.
 
 Folded solutions are written as `> [!note]- Solution` in Obsidian or `<details>` elsewhere.
@@ -71,5 +74,8 @@ Folded solutions are written as `> [!note]- Solution` in Obsidian or `<details>`
 - [ ] Every page has the four required markers, two to four criteria and a dated source
 - [ ] Internal links lead somewhere, no `{{placeholder}}` is left
 - [ ] `evidence.md` has five columns and at least three proven claims per module, every source was opened and holds the quoted wording
-- [ ] The next module exists, numbers are unique
+- [ ] The next module exists and is not passed yet, numbers are unique
+- [ ] Every ticked module has a journal row, and no claim stands in `evidence.md` twice
+- [ ] The starter of every lab fails its tests, the solution passes them
+- [ ] The second check covers every module, and no finding is open
 - [ ] Registration: `~/.become-an-expert/courses.json` holds `{"active": "<id>", "courses": [{"id": "<id>", "path": "<absolute path with forward slashes>"}]}`. Keep existing entries.

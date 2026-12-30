@@ -17,6 +17,14 @@ Talk to the learner in their language. The course language is their choice, see 
 
 Ask one thing at a time, few words needed to answer. Skip what the conversation or their notes already tell you.
 
+**A small topic gets the short way.** Judge the size after the first message. Small means one clear ability that one or two modules cover, such as regular expressions, a sourdough loaf or reading a balance sheet. Then propose it yourself: a short course of one or two modules, three questions, and the full course as the other choice. They decide, in one click where the app allows it. Never shorten something where a mistake can hurt someone.
+
+The three questions: what do you want to be able to do and what for, what can you already do (ask for one example of their own instead of the level check), and is anything off limits (money, equipment, software)? Take the language they write in and suggest a folder for course and lab in the same message. For the rest assume "no preference" and say so.
+
+Short means fewer modules and questions, never less proof. Research, evidence, a tested lab, both reviews and spaced repetition stay. One outside outline is enough, and certificates and skills are left out. Name in the curriculum what a full course would add: it can grow later, see step 7.
+
+For everything else, find out:
+
 - **Language:** in which language should the course be written? Suggest the one they are using. If most sources, tools or exams use another one, offer to keep the technical terms in it, with a translation at first use. Pictures, videos and voice follow the same choice.
 - **Goal:** What should they be able to do at the end, and what for (job, exam, hobby, project)?
 - **Start:** What do they already do well? Existing knowledge is a bridge: someone who knows PowerShell learns Python fastest by comparison.
@@ -57,7 +65,7 @@ Read `references/blueprint.md`. Draft stages, modules, order and pass criteria, 
 
 Read `references/course-format.md` for files and structure, and start from `templates/`. The format matters because the panel and the tutor read it.
 
-Write every module page completely, not only the first ones, and its rows in `evidence.md` at the same time: first the proof, then the sentence.
+Write every module page completely, not only the first ones, and its rows in `evidence.md` at the same time: first the proof, then the sentence. Building everything at once keeps the course consistent. What goes out of date until a module's turn comes, the tutor checks again before teaching it.
 
 Read `references/media.md` for pictures, videos and speech. Build and test the labs stage by stage, starting with stage 1. Save the approved outline first: curriculum, progress file, `course.json`. If the work spans sessions, finish whole modules, stage by stage. Modules that are only outlined stand in `course.json` under `planned`, finished labs under `built`, so any session can continue. Once stage 1 is complete the learner may start. Tell them what is still planned.
 
@@ -70,7 +78,11 @@ A lab is whatever lets the learner do the real thing in a safe place:
 | Craft, cooking, sport, music | instructions with a measurable result, a log, photos or recordings to compare |
 | Law, business, history, theory | invented case files, sources to weigh, decisions to defend |
 
-Run every lab yourself: the starter must fail its tests, the solution must pass, each planted fault must be findable. An exercise that is broken by accident costs the learner's trust.
+Run every lab yourself: the starter must fail its tests, the solution must pass, each planted fault must be findable. An exercise that is broken by accident costs the learner's trust. Name the tests in `course.json` under `tests`, then the script repeats this in a copy of the lab:
+
+```
+python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" labs "<course folder>"
+```
 
 You cannot bake, play or run for the learner. A lab without software counts as built when each step and each number was checked against a source and recomputed, the planted faults were solved on paper from the page alone, and the page says what a good result looks like in something the learner can measure, photograph, record or log. Tell the learner that nobody has carried it out yet, and correct it after their first attempt.
 
@@ -94,7 +106,7 @@ Fix everything both report. **Never** change a quote just to make it pass: a mis
 python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" register "<course folder>"
 ```
 
-This runs both checks again, refuses a course that fails, and makes it known to the panel and the tutor. It writes only `~/.become-an-expert/courses.json`.
+This runs all checks and the lab tests again, refuses a course that fails, and makes it known to the panel and the tutor. It writes only `~/.become-an-expert/courses.json`. It also refuses a course without a second check or with open findings. Only if a second check is not possible now, or the learner accepts the open findings, add `--without-second-check` and tell them what that means. Because it runs commands from `course.json`, read that file first if somebody else made the course.
 
 Tell the learner in a few sentences what was built, what you could not verify, whether the second check was done and what it found, and how to begin: `/become-an-expert:learn` starts a session, `/course` shows the panel.
 

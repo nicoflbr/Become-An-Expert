@@ -9,5 +9,9 @@
   "lab": "lab",
   "levels": ["Newcomer", "Reader", "Query builder", "Fault finder", "Analyst"],
   "built": ["M01", "M02"],
+  "tests": {
+    "M01": { "run": ["python", "-m", "unittest", "test_m01"], "solution": "solution" },
+    "M02": { "run": ["python", "-m", "unittest", "test_m02"], "solution": "solution" }
+  },
   "skills": [{ "name": "SQL joins and missing values", "modules": ["M01", "M02"] }]
 }

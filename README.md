@@ -27,8 +27,8 @@ Asking an AI to explain something feels like learning. A week later little is le
 
 - **Proof you can check.** Claims are listed with their source and the exact wording. A script looks for the wording, a fresh reader checks whether it really proves the claim.
 - **You do it yourself.** Every topic gets a lab with planted faults: build, predict, break, repair.
-- **Passed means passed.** Two to four fixed criteria per module, met without help. What needed a hint is tested again on another day, with a new case.
-- **It sticks.** Reviews after 2 days, 1 week and 1 month, always with a new case.
+- **Passed means passed.** Two to four fixed criteria per module, met without help. What needed a hint is tested again on another day, with a new case, and the learning record names what is still owed.
+- **Made to stick.** Reviews after 2 days, 1 week and 1 month, always with a new case.
 - **It is yours.** A course is a folder of Markdown, readable anywhere, for example in Obsidian.
 
 ## Quick start
@@ -47,6 +47,8 @@ You need [Claude Code](https://code.claude.com/docs/en/overview) 2.1.275 or late
 /become-an-expert:new-course I want to run a small company network safely on my own
 ```
 
+A small topic, such as regular expressions, gets a short course: three questions, one or two modules, the same proof.
+
 **3. Learn.** Just send it and pick what is due or comes next:
 
 ```
@@ -54,7 +56,7 @@ You need [Claude Code](https://code.claude.com/docs/en/overview) 2.1.275 or late
 ```
 
 > [!IMPORTANT]
-> This is an early version (0.5). A first full course with twelve modules has been built with it, but nobody has learned one through to the end yet. Building is thorough on purpose and uses a noticeable part of your Claude usage, learning sessions need far less. Please report what does not work.
+> This is an early version (0.6). A first full course with twelve modules has been built with it, but nobody has learned one through to the end yet. Building is thorough on purpose and uses a noticeable part of your Claude usage, learning sessions need far less. Please report what does not work.
 
 <details>
 <summary><b>Using the desktop app</b></summary><br>
@@ -73,7 +75,7 @@ From the [example course on SQL](examples/sql-basics/start.md), two modules you 
 <td width="50%" valign="top"><img src="examples/sql-basics/media/m01-filter.png" alt="A picture from the example course: a filter has three answers, and only one of them keeps the row"><br><b>Pictures</b><br>One idea each, drawn where a picture shows more than words.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/record.png" alt="Learning record of the example course: goal, period, one of two modules passed, and the criteria met without help"><br><b>Learning record</b><br>A PDF of what you have shown without help. Useful for your manager or an application, but not a recognised certificate.</td>
+<td width="50%" valign="top"><img src="docs/images/record.png" alt="Learning record of the example course: goal, period, one of two modules passed, and the criteria met without help"><br><b>Learning record</b><br>A PDF of what you have shown, naming what was only done with hints. Useful for your manager or an application, but not a recognised certificate.</td>
 <td width="50%" valign="top"><br><b>And in the folder</b>
 <ul>
 <li><a href="examples/sql-basics/modules/M01%20Missing%20values.md">A module</a>: goal, exercises, cheat sheet, pass criteria</li>
@@ -115,6 +117,8 @@ A learner cannot tell a wrong fact from a right one, so truth comes before every
 
 - **Risky claims** about health, law, money or safety need two independent proofs.
 - **A second check** by a fresh agent that did not write the course: does the source really say this, and which sentence has no proof? In two real courses with 35 modules the script found nothing left to fix, the fresh readers still reported 99 points, from imprecise wording to missing proof. The corrections were read once more, which brought up 28 more.
+- **Registering is a gate.** Without the second check, with a dead source, or with a lab whose solution fails its own tests, a course is refused. You can overrule only the second check, and the tutor tells you what that means.
+- **Built in advance, checked again in time.** If the evidence of your next module is older than 90 days, the tutor opens its sources again before teaching it.
 - **What the script cannot read**, Claude has to open itself and mark as read by hand.
 - **Videos and podcasts** give ideas. What they claim is proven elsewhere, and nothing is downloaded from YouTube.
 - **While you learn**, the tutor looks things up before stating them, says "I don't know for certain", and corrects the course openly.

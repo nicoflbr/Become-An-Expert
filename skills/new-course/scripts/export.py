@@ -1,9 +1,9 @@
-"""Writes a learning record: what the learner has shown without help so far.
+"""Writes a learning record: what the learner has shown so far.
 
     python export.py [--open] [course folder]      without a folder: the active course
 
-It holds passed modules and their criteria. Gaps, failed attempts, points and
-notes stay out. The result is a PDF in the course folder under exports/, or a
+It holds passed modules, their criteria and what was only done with hints
+(`helped` in course.json). Gaps, failed attempts, points and notes stay out. The result is a PDF in the course folder under exports/, or a
 web page if there is no Edge, Chrome or Chromium. Nothing is sent anywhere.
 """
 
@@ -27,12 +27,18 @@ WORDS = {
         "goal": "Goal", "shown": "Shown without help", "last": "last checked", "works": "Own work", "format": "{:%Y-%m-%d}",
         "note": "Self-directed study, assessed by an AI tutor. This is not a recognised certificate. "
                 "A module counts as passed only when every criterion was met without help.",
+        "some": "Shown so far", "hints": "With hints, not yet shown alone",
+        "some_note": "Self-directed study, assessed by an AI tutor. This is not a recognised certificate. "
+                     "The criteria were met without help, except where hints are named.",
     },
     "de": {
         "name": "Lernnachweis", "passed": "{} von {} Modulen bestanden", "period": "Zeitraum", "to": "bis", "as_of": "Stand", "learner": "Name",
         "goal": "Ziel", "shown": "Ohne Hilfe gezeigt", "last": "zuletzt geprüft", "works": "Eigene Arbeiten", "format": "{:%d.%m.%Y}",
         "note": "Selbstständig gelernt, geprüft von einem KI-Tutor. Dies ist kein anerkanntes Zertifikat. "
                 "Ein Modul gilt nur als bestanden, wenn alle Kriterien ohne Hilfe erfüllt waren.",
+        "some": "Bisher gezeigt", "hints": "Mit Hinweisen, noch nicht allein gezeigt",
+        "some_note": "Selbstständig gelernt, geprüft von einem KI-Tutor. Dies ist kein anerkanntes Zertifikat. "
+                     "Die Kriterien waren ohne Hilfe erfüllt, außer wo Hinweise genannt sind.",
     },
 }
 
@@ -53,6 +59,7 @@ section { break-inside: avoid; margin-bottom: 4.5mm }
 h3 { font-size: 11pt; display: flex; justify-content: space-between; gap: 6mm }
 h3 span { font-weight: 400; color: #5b6672; font-size: 9pt; white-space: nowrap }
 ul { padding-left: 5mm }
+section p { color: #7a4b00; font-size: 9.5pt }
 footer { margin-top: 8mm; padding-top: 3mm; border-top: 1px solid #cfd5d1; color: #5b6672; font-size: 9pt; break-inside: avoid }
 """
 
@@ -83,7 +90,7 @@ def criteria(page):
 
 
 def collect(folder):
-    """What the record shows. Gaps and notes are never read into it."""
+    """What the record shows. Gaps and notes are never read into it, hints are."""
     info = c.read_course(folder)
     progress = c.read(folder / info.get("progress", "progress.md"))
     checked, ticks = {}, []
@@ -95,7 +102,8 @@ def collect(folder):
         checked.setdefault(nr, []).append(day)
     pages = {p.stem.split(" ")[0]: p for p in (folder / info.get("modules", "modules")).glob("M*.md")}
     passed = [
-        {"name": name, "last": max(checked.get(nr, []), default=None), "criteria": criteria(pages[nr]) if nr in pages else []}
+        {"name": name, "last": max(checked.get(nr, []), default=None), "criteria": criteria(pages[nr]) if nr in pages else [],
+         "helped": info.get("helped", {}).get(nr)}
         for nr, name, ticked in ticks if ticked
     ]
     days = [d for some in checked.values() for d in some]
@@ -117,14 +125,16 @@ def build(folder, today):
     ]
     modules = "".join(
         f"<section><h3>{text(m['name'])}<span>{w['last'] + ' ' + show(m['last']) if m['last'] else ''}</span></h3>"
-        f"<ul>{''.join(f'<li>{x}</li>' for x in m['criteria'])}</ul></section>" for m in passed)
+        f"<ul>{''.join(f'<li>{x}</li>' for x in m['criteria'])}</ul>"
+        + (f"<p>{w['hints']}: {text(m['helped'])}</p>" if m["helped"] else "") + "</section>" for m in passed)
+    hints = any(m["helped"] for m in passed)
     works = "".join(f"<li>{text(x)}</li>" for x in info.get("works", []))
     own = f"<h2>{w['works']}</h2><ul>{works}</ul>" if works else ""
     page = (
         f'<!doctype html><html lang="{html.escape(language)}"><meta charset="utf-8"><title>{w["name"]}: {text(info["title"])}</title><style>{STYLE}</style>'
         f"<header><p>{w['name']}</p><h1>{text(info['title'])}</h1><dl>{''.join(f'<dt>{k}</dt><dd>{v}</dd>' for k, v in facts if v)}</dl>"
         f'<div class="bar"><div style="width:{100 * len(passed) / total:.0f}%"></div></div></header>'
-        f"<h2>{w['shown']}</h2>{modules}{own}<footer>{w['note']}</footer></html>")
+        f"<h2>{w['some' if hints else 'shown']}</h2>{modules}{own}<footer>{w['some_note' if hints else 'note']}</footer></html>")
     return page, f"{w['name'].lower().replace(' ', '-')}-{today}"
 
 

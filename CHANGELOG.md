@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0
+
+- Short way for small topics: three questions and one or two modules, proposed by itself, with the same proof. The full course stays one click away
+- Courses are still built in advance. New: when the evidence of the next module is older than 90 days, the tutor checks its sources again before teaching it. `course.py sources <course> M07` checks one module, `menu` says when it is time
+- Registering refuses a course without a second check by a fresh reader or with open findings, unless you add `--without-second-check`. The check is written as `<!-- course:second-check 2026-12-30 M01-M04 open=0 -->`
+- New: `course.py labs` runs the lab tests named under `tests` in `course.json` in a copy: the starter has to fail, the solution has to pass. Registering does the same, so look into `course.json` before you register a course somebody else made
+- `check` also finds: empty exercises, impossible dates, the same claim twice, the same text on two sites as two proofs, ticks without a journal row, a next module that is already passed, unreadable checkboxes. It notes missing review dates, old evidence and courses without any risky claim
+- The learning record names what a passed module still owes (`helped` in `course.json`) instead of saying "without help" for everything
+- A busy site is asked again before a source counts as unreadable, and without internet the script says so
+- Fixed: a shorter label in the module list, such as `[[M02 Full name|M02 Short]]`, was reported as a missing page
+- The panel tests run on GitHub too
+
+Courses built with earlier versions stay registered and keep working. Their next `check` may report things it did not look for before.
+
 ## 0.5.0
 
 - Second check: a fresh agent that did not write the course compares every claim with its source and looks for sentences without proof. The result stands in the evidence file

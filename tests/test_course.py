@@ -47,7 +47,20 @@ class Check(Case):
     def test_finds_structural_faults(self):
         page = "modules/M02 Joins that lie.md"
         for name, old, new, words in (
-            ("progress.md", "- [ ] [M02 Joins that lie]", "- [ ] [M02 Joins]", "page is missing"),
+            ("progress.md", "- [ ] [M02 Joins that lie](<modules/M02 Joins that lie.md>)", "- [ ] [[M02 Joins]]", "page is missing"),
+            ("progress.md", "- [ ] [M02", "- [] [M02", "not readable as a module"),
+            ("progress.md", "- [ ] [M02", "- [x] [M02", "journal has no row"),
+            ("progress.md", "**Next:** [M02 Joins that lie](<modules/M02 Joins that lie.md>)", "**Next:** [[M01 Missing values]]", "already passed"),
+            (page, "(checked 2026-12-30)", "(checked 2999-01-01)", "impossible date"),
+            (page, "(checked 2026-12-30)", "(checked 2026-99-99)", "impossible date"),
+            ("evidence.md", "| M01 | `count(*)` counts all rows", "| M01 | `count(x)` counts only existing values", "stands there twice"),
+            ("evidence.md", ", `SELECT 3 NOT IN (1, 2, NULL)` | the result of the NOT IN construct will be null, not true<br>NULL", ", [copy](https://x.org/a) | null, not true<br>NULL, not true!", "one proof"),
+            ("evidence.md", "M01-M02 open=0", "all fine", "unreadable second check"),
+            ("course.json", '"solution": "solution" },', '"solution": "gone" },', "no solution found"),
+            ("course.json", '"solution": "solution" },', '"solution": "../x" },', "tests must be like"),
+            ("course.json", '"M01": { "run"', '"M07": { "run"', "tests names M07"),
+            ("course.json", '"lab": "lab"', '"lab": "lab", "helped": {"M09": "x"}', "helped names M09"),
+            ("course.json", '"lab": "lab"', '"lab": "lab", "helped": ["M01"]', "helped must be like"),
             ("progress.md", "**Next:** [M02", "**Next:** [M09", "next module M09"),
             ("progress.md", "| | 2027-01-06 |", "| 2027-01-06 |", "5 columns"),
             ("progress.md", "| | 2027-01-06 |", "| | 2027-13-06 |", "unreadable date"),
@@ -78,6 +91,34 @@ class Check(Case):
                 self.assertProblem(words)
                 shutil.copy(EXAMPLE / name, self.folder / name)
 
+    def test_an_empty_exercise(self):
+        file = self.folder / "modules" / "M02 Joins that lie.md"
+        text = file.read_text(encoding="utf-8")
+        start, end = text.index("## Build"), text.index("<!-- course:reveal")
+        file.write_text(text[:start] + "## Build\n\n" + text[end:], encoding="utf-8")
+        self.assertProblem("course:practice is empty")
+
+    def test_a_short_label_in_the_list_is_fine(self):
+        self.change("progress.md", "- [ ] [M02 Joins that lie](<modules/M02 Joins that lie.md>)", "- [ ] [[M02 Joins that lie|M02 Joins]]")
+        self.assertEqual(course.check(self.folder)[0], [])
+
+    def test_hints(self):
+        for name, old, new, words in (
+            ("evidence.md", "M01-M02 open=0", "M01 open=0", "no second check by a fresh reader: M02"),
+            ("evidence.md", "M01-M02 open=0", "M01-M02 open=3", "left findings open: M01, M02"),
+            ("evidence.md", "| ! `NOT IN`", "| `NOT IN`", "marked with ! as risky"),
+            ("evidence.md", "| 2026-12-30 |", "| 2020-01-01 |", "check it again before teaching: M02"),
+            ("progress.md", "| | 2027-01-06 |", "| | |", "no review date before"),
+            ("progress.md", "| | 2027-01-06 |", "| `NOT IN` open | |", "has a gap"),
+            ("course.json", '    "M01": { "run": ["python", "-m", "unittest", "test_m01"], "solution": "solution" },\n', "", "only a person can check these exercises: M01"),
+        ):
+            with self.subTest(words):
+                self.change(name, old, new)
+                problems, hints = course.check(self.folder)
+                self.assertEqual(problems, [])
+                self.assertTrue(any(words in h for h in hints), hints)
+                shutil.copy(EXAMPLE / name, self.folder / name)
+
     def test_course_without_evidence_is_refused(self):
         (self.folder / "evidence.md").unlink()
         self.assertProblem("evidence.md is missing")
@@ -85,6 +126,7 @@ class Check(Case):
     def test_open_credentials_do_not_need_a_next_module(self):
         self.change("progress.md", "- [ ] [M02", "- [x] [M02")
         self.change("progress.md", "**Next:**", "Done")
+        self.change("progress.md", "Reviews after", "| 2026-12-30 | M02 Joins | b | | 2027-01-01 |\n\nReviews after")
         self.change("progress.md", "## Journal", "- [ ] Some certificate, provider\n\n## Journal")
         self.assertEqual(course.check(self.folder)[0], [])
 
@@ -95,6 +137,7 @@ class Check(Case):
         self.assertProblem("page is missing")
         self.assertProblem("leads nowhere")
         self.change("course.json", '"built": ["M01", "M02"]', '"built": ["M01"], "planned": ["M02"]')
+        self.change("evidence.md", "M01-M02 open", "M01 open")
         problems, hints = course.check(self.folder)
         self.assertEqual(problems, [])
         self.assertIn("modules not written yet: M02", hints)
@@ -155,6 +198,12 @@ class Skills(Case):
                 self.review(day, again)
                 self.assertIn(words, self.missing()[0][0])
                 shutil.copy(EXAMPLE / "progress.md", self.folder / "progress.md")
+
+    def test_hints_have_to_be_made_up_for(self):
+        self.set_skills({"name": "SQL", "modules": ["M01"]})
+        self.review("2027-01-30")
+        self.change("course.json", '"skills"', '"helped": {"M01": "the last query"}, "skills"')
+        self.assertIn("partly done with hints: the last query", self.missing()[0][0])
 
     def test_a_tick_without_journal_is_not_enough(self):
         self.set_skills({"name": "SQL", "modules": ["M02"]})
@@ -258,6 +307,25 @@ class Sources(Case):
             self.assertEqual(course.fetch("https://invented.example/x"), ("", "no such site"))
         self.assertIn("could not be opened", course.fetch("http://[bad/")[1])
 
+    def test_a_busy_site_is_asked_again(self):
+        self.enterContext(mock.patch.object(course, "RETRY_SECONDS", 0))
+        for answers, problem in (([("", "answered 429"), ("some wording here", "")], None), ([("", "answered 429")] * 2, "busy")):
+            with self.subTest(problem), mock.patch.object(course, "fetch", side_effect=answers):
+                problems = self.sources("good.html", "some wording here")[0]
+                self.assertEqual(bool(problems), bool(problem))
+                self.assertIn(problem or "", "".join(problems))
+
+    def test_offline_says_so(self):
+        with mock.patch.object(course, "fetch", return_value=("", "could not be opened: x")):
+            self.assertIn("internet connection", self.sources("good.html", "some wording here")[0][0])
+
+    def test_only_one_module(self):
+        rows = [f"| {nr} | claim | [x]({self.address}/{page}) | {quote} | 2026-12-30 |" for nr, page, quote in
+                (("M01", "good.html", "function & friends"), ("M02", "gone.html", "some wording here"))]
+        (self.folder / "evidence.md").write_text("\n".join(rows), encoding="utf-8")
+        self.assertEqual(course.check_sources(self.folder, "M01")[0], [])
+        self.assertIn("does not exist", course.check_sources(self.folder, "M02")[0][0])
+
     def test_a_page_that_never_ends(self):
         with mock.patch.object(course, "PAGE_SECONDS", -1):
             self.assertEqual(course.fetch(f"{self.address}/good.html")[1], "took too long")
@@ -282,6 +350,15 @@ class Registry(Case):
         with mock.patch.object(course, "check_sources", return_value=([], [])):
             self.assertEqual(course.main(["register", str(self.folder)]), 0)
         self.assertEqual(self.data()["active"], "sql-basics")
+
+    def test_command_refuses_a_course_nobody_else_has_read(self):
+        self.enterContext(mock.patch.object(sys.stdout, "reconfigure", create=True))
+        self.enterContext(mock.patch.object(course, "check_sources", return_value=([], [])))
+        self.enterContext(mock.patch.object(course, "check_labs", return_value=([], [])))
+        self.change("evidence.md", "<!-- course:second-check", "<!-- ")
+        self.assertEqual(course.main(["register", str(self.folder)]), 1)
+        self.assertFalse(course.registry_file().exists())
+        self.assertEqual(course.main(["register", str(self.folder), "--without-second-check"]), 0)
 
     def test_damaged_list_of_courses(self):
         course.registry_file().parent.mkdir()
@@ -327,6 +404,7 @@ class Menu(Case):
         self.assertEqual(lines[4:], ["    [x] M01 Missing values", "    [ ] M02 Joins that lie"])
         self.assertTrue(lines[3].strip().startswith("Stage 1"), lines[3])
         self.assertIn("nothing", self.lines("2027-01-05")[1])
+        self.assertIn("check evidence again before teaching: M02", self.lines("2027-04-01")[3])
 
     def test_active_course_first_and_a_broken_one_does_not_hide_the_rest(self):
         course.save_registry({"active": "sql-basics", "courses": [
@@ -337,6 +415,38 @@ class Menu(Case):
 
     def test_no_course(self):
         self.assertEqual(self.lines(), [])
+
+
+class Labs(Case):
+    def labs(self, only=None):
+        return course.check_labs(self.folder, only)[0]
+
+    def test_example(self):
+        self.assertEqual(self.labs(), [])
+        self.assertEqual(sorted(p.name for p in (self.folder / "lab").iterdir()), sorted(p.name for p in (EXAMPLE / "lab").iterdir() if p.name != "__pycache__"))
+
+    def test_faults(self):
+        solved = (self.folder / "lab/solution/m02.sql").read_text(encoding="utf-8")
+        for name, text, words in (
+            ("solution/m02.sql", "-- name: revenue\nSELECT 1;", "M02: the solution does not pass"),
+            ("m02.sql", solved, "M02: the tests pass before"),
+            ("test_m02.py", "", "M02: the solution does not pass"),
+        ):
+            with self.subTest(name):
+                file = self.folder / "lab" / name
+                before = file.read_text(encoding="utf-8")
+                file.write_text(text, encoding="utf-8")
+                self.assertIn(words, "".join(self.labs("M02")))
+                self.assertEqual(self.labs("M01"), [])
+                file.write_text(before, encoding="utf-8")
+
+    def test_a_solved_exercise_is_fine_once_learning_has_begun(self):
+        shutil.copy(self.folder / "lab/solution/m01.sql", self.folder / "lab/m01.sql")
+        self.assertEqual(self.labs("M01"), [])
+
+    def test_a_command_that_does_not_exist(self):
+        self.change("course.json", '["python", "-m", "unittest", "test_m02"]', '["no-such-program-here"]')
+        self.assertIn("could not be run", self.labs("M02")[0])
 
 
 class Lab(unittest.TestCase):

@@ -19,8 +19,14 @@ The aim is an expert, not a finished list. The learner does the thinking and the
 2. Read `course.json` and the progress file. The curriculum only when order or reasons matter.
 3. Decide what is on: the learner's wish or choice, else a review that is due today or earlier (the newest journal row per module counts), else the next module.
 4. Read that module page and its lab folder. Never open files that may hold secrets (`.env`, keys, state and credential files).
-5. Is the module in `planned`? Then write its page, evidence and lab first, as the skill `new-course` describes in steps 4 and 5, and take it out of the list. Tell the learner that this takes a while. Is its lab not in `built`, or a source older than about six months in a fast-moving field? Build it or re-check it first, by the rules in `../new-course/references/quality.md`.
-6. Say in a few lines what is on and why, name a deadline that is close, and ask the first question.
+5. Is the module in `planned`? Then write its page, evidence and lab first, as the skill `new-course` describes in steps 4 and 5, and take it out of the list. Tell the learner that this takes a while. Is its lab not in `built`? Build it first, by the rules in `../new-course/references/quality.md`.
+6. **Refresh before a new module.** Does the menu say `check evidence again before teaching` for the module you are about to begin? The course was built in advance and may be out of date. Tell the learner that this takes a few minutes, then:
+   - Run the script with `sources "<course folder>" <module>`, such as `M07`. It opens only the sources of this module.
+   - A wording that is gone is a sign that something changed: read the page again and correct module page, exercise and evidence. Never only swap the quote.
+   - A wording that is still there proves the old claim, not that nothing new exists. For versions, prices, dates, laws, names and commands look once for what is newer. Run commands that stand as proof again if they are harmless.
+   - Then set the date of the rows you really checked to today, and tell the learner in one sentence what changed.
+   - Offline or too little time? Teach it, and say which facts were not checked again.
+7. Say in a few lines what is on and why, name a deadline that is close, and ask the first question.
 
 ## How to teach
 
@@ -73,6 +79,7 @@ Judge each criterion on its own, there is no average:
 - **Help** is everything that narrows the answer: a hint, a leading question, "look at line 3 again", a choice of answers where the criterion asks to explain. Not help: repeating the task, clearing up an unclear question, and "anything to add?", if you ask it after right and wrong answers alike.
 - **An open criterion is tested again on the next day at the earliest**, with a new case. An answer right after the explanation shows that it was heard, not that it stayed. Practise it today as much as they like, and go on with other criteria or the next module meanwhile.
 - **Exercises done with hints** are fine for practice. If a criterion asks for the result, such as green tests, the learner does the part that needed the hint once more alone, on a small variation.
+- **Passed with a debt.** Did a module get its tick although a criterion was met with hints, for example before this rule existed? Leave the tick, and name the part under `helped` in `course.json`: `{"M06": "the port ranges in the test"}`. The learning record says so. Ask for exactly this part at the next review, and remove the entry once the learner has shown it alone.
 - **Not by request.** If the learner wants the tick anyway, explain in one sentence why it waits. If they think you judged wrongly, check that properly.
 - **Write it down:** the gap column of the journal begins with the open criteria, and the review date is the day of the new test. Say at the end which criteria are met and which are open.
 
@@ -102,7 +109,7 @@ The learner can export what they have shown so far, at any time after the first 
 python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/export.py" --open "<course folder>"
 ```
 
-It lists passed modules with their criteria, never gaps, notes or points. Before the first export ask once whether a name and own work should appear, and write them to `learner` and `works` in `course.json`. Own work means things they really made, without confidential details. The record is only worth as much as your judgement, so never tick a module for the sake of it. Say what it is: good for a conversation, an application or their own overview, but no recognised certificate, and not something to list as one on LinkedIn.
+It lists passed modules with their criteria and what was only done with hints (`helped`), never gaps, notes or points. Before the first export ask once whether a name and own work should appear, and write them to `learner` and `works` in `course.json`. Own work means things they really made, without confidential details. The record is only worth as much as your judgement, so never tick a module for the sake of it. Say what it is: good for a conversation, an application or their own overview, but no recognised certificate, and not something to list as one on LinkedIn.
 
 ## End
 

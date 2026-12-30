@@ -6,7 +6,7 @@ The learner trusts every sentence. One confident error can sit for years. **Trut
 
 1. **Look it up.** Your memory is a starting point for a search, not a source. This holds most of all for numbers, versions, commands, prices, dates, laws, health and safety.
 2. **Go to the origin.** Official documentation, standards, laws, primary studies and established textbooks come before blogs, forums and videos. A summary of a source is not the source.
-3. **Two independent sources** for anything that is disputed, surprising or carries risk. Two pages that copy each other are one source.
+3. **Two independent sources** for anything that is disputed, surprising or carries risk. Two pages that copy each other are one source. So is the same law on two websites: take the official text, and as the second proof an authority, a court or a commentary that explains it.
 4. **Open what you cite.** Every link was read, and it says what the page claims. Never write a link from memory.
 5. **Date it.** Every source carries the day it was checked: `(checked 2026-12-30)`. The tutor uses the date to re-check volatile facts.
 6. **Separate fact, convention and opinion.** "The standard requires", "many teams do", "I would". Where experts disagree, show both sides and who holds them.
@@ -29,7 +29,7 @@ The learner trusts every sentence. One confident error can sit for years. **Trut
   ```
 
   The script later looks for the phrase word by word, so an invented quote or link is caught. Does it really prove the claim, or only mention the topic? Include the "not" and the condition. That judgement is yours.
-- **Risky claims start with `!`:** health, law, money, safety, data loss, anything disputed or surprising. They need two independent proofs: two different sites, or one site and a command that was really run. With several links, separate the wordings with `<br>` in the same order.
+- **Risky claims start with `!`:** health, law, money, safety, data loss, anything disputed or surprising. They need two independent proofs: two different sites, or one site and a command that was really run. Go through all rows once more only for this: a course on security, health or law with no `!` at all has missed some. With several links, separate the wordings with `<br>` in the same order.
 - **Running it is evidence too**, often the best: `python -m unittest test_m01`, and the result. The script does not repeat commands, so never list one you did not run.
 - At least three rows per module, usually far more. A claim without proof is removed from the page, or stays visibly marked "unverified" with the reason and is never part of an exam.
 - **A source the script cannot read** (PDF, blocked page, page that needs a browser): open it yourself, compare the wording, then write `2026-12-30 by hand` in the last column. Do not swap a primary source for a weaker one only because it is easier to read.

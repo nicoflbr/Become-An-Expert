@@ -40,6 +40,14 @@ class Export(unittest.TestCase):
         for words in ("A &lt;b&gt;&amp; B", "<li>Report <code>x</code></li>", "Know it", "1 von 2 Modulen", "30.12.2026"):
             self.assertIn(words, page)
 
+    def test_hints_are_named(self):
+        self.course(helped={"M01": "the `NOT IN` query", "M02": "not passed, so not shown"})
+        page, _ = export.build(self.folder, DAY)
+        self.assertIn("With hints, not yet shown alone: the <code>NOT IN</code> query", page)
+        self.assertIn("except where hints are named", page)
+        for words in ("Shown without help", "not passed, so not shown"):
+            self.assertNotIn(words, page)
+
     def test_nothing_passed_yet(self):
         file = self.folder / "progress.md"
         file.write_text(file.read_text(encoding="utf-8").replace("- [x]", "- [ ]"), encoding="utf-8")

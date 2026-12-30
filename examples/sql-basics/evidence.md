@@ -23,4 +23,5 @@ Every claim this course teaches, with its proof. `!` marks a risky claim, it nee
 | M02 | `DISTINCT` in an aggregate drops equal values, so equal amounts of different orders count once | [SQLite, aggregates](https://www.sqlite.org/lang_aggfunc.html), `SELECT sum(DISTINCT amount), sum(amount) FROM orders` | duplicate elements are filtered before being passed into the aggregate function<br>220, 270 | 2026-12-30 |
 | M02 | The solutions return the right rows | `LAB_SOLUTION=1 python -m unittest test_m02` | OK | 2026-12-30 |
 
+<!-- course:second-check 2026-12-30 M01-M02 open=0 -->
 Second check: 2026-12-30, M01 to M02, fresh reader, 12 rows, all findings settled. The 6 new rows were read again by another fresh reader, no findings.
