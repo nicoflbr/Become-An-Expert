@@ -79,7 +79,7 @@ def criteria(page):
             items.append(line[2:])
         elif items and line.startswith("  ") and line.strip():
             items[-1] += " " + line.strip()
-    return [text(i.rstrip(" ,;")) for i in items]
+    return [text(i.rstrip(" ,;.")) for i in items]
 
 
 def collect(folder):

@@ -60,6 +60,8 @@ The file is named like the module. Headings are free, hidden markers tell the sc
 | `<!-- course:pass -->` | two to four pass criteria as a list |
 | `<!-- course:sources -->` | links, each with `(checked YYYY-MM-DD)` |
 
+A section ends at the next marker. `<!-- course:extra -->` starts anything that belongs to none of them, such as notes after the pass criteria.
+
 Folded solutions are written as `> [!note]- Solution` in Obsidian or `<details>` elsewhere.
 
 ## By hand, without Python
