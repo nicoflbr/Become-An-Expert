@@ -29,12 +29,12 @@ Asking an AI to explain something feels like learning. A week later little is le
 
 Become an Expert is built around what is missing:
 
-- **You do the work.** You build, predict, break and repair. The tutor asks, checks and gives hints in small steps, and keeps the solution to itself until you ask for it.
-- **Facts with sources.** Courses are researched before they are written. Every module links its sources with the date they were checked, and uncertain points are named as uncertain.
-- **Honest judgement.** Half right is half right. A module counts as passed when you meet its criteria without help.
-- **It comes back.** Reviews after 2 days, 1 week and 1 month, with new cases instead of the same question.
-- **No streaks, no pressure.** A break is not a setback. The course waits where you left it.
-- **Your files.** A course is a folder of Markdown. Read it anywhere, for example in Obsidian.
+- **A researched course, not a chat.** Sources are read before a module is written. Every module links them with the date they were checked, and uncertain points are named as uncertain.
+- **A lab for any topic, with faults built in.** You build, predict, break and repair. Finding the planted fault is part of the course, in SQL as well as in a language or a craft.
+- **Fixed pass criteria.** You see from the start what counts. A module is passed when you meet its criteria without help, and half right is half right.
+- **Progress beside the chat.** Level, next module and due reviews stay in view while you learn.
+
+And what a good tutor does anyway: small hints instead of solutions, reviews after 2 days, 1 week and 1 month with new cases, no streaks and no pressure. A course is a folder of Markdown that belongs to you, readable anywhere, for example in Obsidian.
 
 ## Quick start
 
