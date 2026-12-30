@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
 - Second check: a fresh agent that did not write the course compares every claim with its source and looks for sentences without proof. The result stands in the evidence file
 - Clear rules for passing: each criterion is met, with help or not met. What is open is tested again on the next day at the earliest, with a new case. A forgotten review starts the intervals again

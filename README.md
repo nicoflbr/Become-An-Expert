@@ -54,7 +54,7 @@ You need [Claude Code](https://code.claude.com/docs/en/overview) 2.1.275 or late
 ```
 
 > [!IMPORTANT]
-> This is an early version (0.4). A first full course with twelve modules has been built with it, but nobody has learned one through to the end yet. Building is thorough on purpose and uses a noticeable part of your Claude usage, learning sessions need far less. Please report what does not work.
+> This is an early version (0.5). A first full course with twelve modules has been built with it, but nobody has learned one through to the end yet. Building is thorough on purpose and uses a noticeable part of your Claude usage, learning sessions need far less. Please report what does not work.
 
 <details>
 <summary><b>Using the desktop app</b></summary><br>
