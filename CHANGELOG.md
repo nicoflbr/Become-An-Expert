@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Second check: a fresh agent that did not write the course compares every claim with its source and looks for sentences without proof. The result stands in the evidence file
+- Clear rules for passing: each criterion is met, with help or not met. What is open is tested again on the next day at the earliest, with a new case. A forgotten review starts the intervals again
 - `/become-an-expert:learn` without a module shows a choice to click: what is due, what comes next, other courses, any other module. Nobody has to know the name of a module
 - `new-course` treats what you name as a direction, not as the full list: it compares all common ways and tools, checks the outline against outside frameworks, says what it added and recommends one way
 - Research includes talks, videos and podcasts as leads, with rules for what they may prove. Nothing is downloaded from YouTube

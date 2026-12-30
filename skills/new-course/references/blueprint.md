@@ -28,7 +28,7 @@ A module fits one to three sessions and follows this path:
 5. **Explain:** draw or tell the whole thing from memory, and justify a decision: problem, choice, alternative, drawback of the own choice.
 6. **Pass:** two to four criteria.
 
-**Pass criteria** are observable, need no help, and stay fixed. "Finds a planted fault within 15 minutes" works, "understands DNS" does not. The learner can see them from the start: nobody should have to guess what counts.
+**Pass criteria** are observable, need no help, and stay fixed. "Finds a planted fault within 15 minutes" works, "understands DNS" does not. Each one can be answered with yes or no, and can be tested again with a new case. The learner can see them from the start: nobody should have to guess what counts.
 
 ## Fit the learner
 

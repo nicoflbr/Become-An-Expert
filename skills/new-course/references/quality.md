@@ -73,4 +73,4 @@ Take the role of a reviewer who wants to find errors, and go through every modul
 - [ ] Would an expert in the field miss something important? Go through the outside outlines of the field once more, area by area.
 - [ ] Does the course only mirror the words the learner used? Name at least three things in it they did not ask for but need.
 
-Fix and repeat until a pass finds nothing serious. Tell the learner honestly what remains open.
+Fix and repeat until a pass finds nothing serious. Then hand the course to a fresh reader, see `second-check.md`: you know what you meant, so you read over what you wrote. Tell the learner honestly what remains open.

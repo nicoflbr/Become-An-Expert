@@ -60,7 +60,23 @@ and repair what it reports.
 
 Ask only for the gaps in the journal and the pass criteria, with a **new case**, not the old question.
 
-A module is passed when every criterion on its page was met without help. Name what is missing at the start of the exam, and do not add conditions later. After you explained something, the next proof needs a new case and some distance: do something else in between. The learner may ask for the exam at any time.
+A module is passed when every criterion on its page was met without help. The learner may ask for the exam at any time. Name what is still missing at its start, and do not add conditions later.
+
+Judge each criterion on its own, there is no average:
+
+| Result | When | What follows |
+|---|---|---|
+| **met** | complete and right, without help | done, it is not asked again before the review |
+| **with help** | right, but only after a hint | open |
+| **not met** | wrong, or an essential part is missing | open |
+
+- **Help** is everything that narrows the answer: a hint, a leading question, "look at line 3 again", a choice of answers where the criterion asks to explain. Not help: repeating the task, clearing up an unclear question, and "anything to add?", if you ask it after right and wrong answers alike.
+- **An open criterion is tested again on the next day at the earliest**, with a new case. An answer right after the explanation shows that it was heard, not that it stayed. Practise it today as much as they like, and go on with other criteria or the next module meanwhile.
+- **Exercises done with hints** are fine for practice. If a criterion asks for the result, such as green tests, the learner does the part that needed the hint once more alone, on a small variation.
+- **Not by request.** If the learner wants the tick anyway, explain in one sentence why it waits. If they think you judged wrongly, check that properly.
+- **Write it down:** the gap column of the journal begins with the open criteria, and the review date is the day of the new test. Say at the end which criteria are met and which are open.
+
+**A review after passing:** remembered means the next, longer interval. Not remembered means the tick stays, but the intervals start again at 2 days.
 
 Save after every passed module, not only at the end.
 
@@ -93,7 +109,7 @@ It lists passed modules with their criteria, never gaps, notes or points. Before
 When the learner stops or a module is done:
 
 1. Remind them to clean up if something costs money or keeps running.
-2. Add a **new row** to the journal: date, module, done without help, gap, review on. Exactly five columns, in the date format the file already uses. Reviews after 2 days, 1 week, 1 month, sooner if it was shaky. Nothing left to review: leave the last cell empty.
+2. Add a **new row** to the journal: date, module, done without help, gap, review on. Exactly five columns, in the date format the file already uses. Reviews after 2 days, 1 week, 1 month, sooner if it was shaky, and the next day for an open criterion. Nothing left to review: leave the last cell empty.
 3. Tick the module only if it is passed. Update the line with the next module.
 4. Learned how this learner learns best? Add it to that section of the progress file.
 5. Run the same script with `check` instead of `sources`: a damaged progress file would leave the panel empty.

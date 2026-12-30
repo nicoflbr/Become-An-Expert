@@ -86,7 +86,7 @@ Then the same with `sources` instead of `check`: it opens every source and looks
 
 On macOS and Linux the command may be `python3`. Pictures and sound are made with `scripts/media.py` in the same folder.
 
-Fix everything both report. **Never** change a quote just to make it pass: a missing wording means the claim is unproven. The script cannot judge whether a source supports a claim, so also do the final review in `references/quality.md`. Without Python, go through the list in `references/course-format.md` by hand.
+Fix everything both report. **Never** change a quote just to make it pass: a missing wording means the claim is unproven. The script cannot judge whether a source supports a claim, so two reviews follow: your own final review in `references/quality.md`, then the second check by a fresh reader in `references/second-check.md`. Do not skip the second one because yours found nothing. Without Python, go through the list in `references/course-format.md` by hand.
 
 ## 6. Hand over
 
@@ -96,7 +96,7 @@ python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" register "<co
 
 This runs both checks again, refuses a course that fails, and makes it known to the panel and the tutor. It writes only `~/.become-an-expert/courses.json`.
 
-Tell the learner in a few sentences what was built, what you could not verify, and how to begin: `/become-an-expert:learn` starts a session, `/course` shows the panel.
+Tell the learner in a few sentences what was built, what you could not verify, whether the second check was done and what it found, and how to begin: `/become-an-expert:learn` starts a session, `/course` shows the panel.
 
 ## 7. Extend a course
 

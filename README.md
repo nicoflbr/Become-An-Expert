@@ -25,9 +25,9 @@ A plugin for Claude Code that builds a hands-on course on any topic, proves what
 
 Asking an AI to explain something feels like learning. A week later little is left, and nobody checked whether the explanation was true.
 
-- **Proof for every claim.** Each one is listed with its source and the exact wording, and a script checks it. Without proof, no course.
+- **Proof you can check.** Claims are listed with their source and the exact wording. A script looks for the wording, a fresh reader checks whether it really proves the claim.
 - **You do it yourself.** Every topic gets a lab with planted faults: build, predict, break, repair.
-- **Passed means passed.** Two to four fixed criteria per module, met without help. Half right is half right.
+- **Passed means passed.** Two to four fixed criteria per module, met without help. What needed a hint is tested again on another day, with a new case.
 - **It sticks.** Reviews after 2 days, 1 week and 1 month, always with a new case.
 - **It is yours.** A course is a folder of Markdown, readable anywhere, for example in Obsidian.
 
@@ -114,6 +114,7 @@ A learner cannot tell a wrong fact from a right one, so truth comes before every
 </picture>
 
 - **Risky claims** about health, law, money or safety need two independent proofs.
+- **A second check** by a fresh agent that did not write the course: does the source really say this, and which sentence has no proof?
 - **What the script cannot read**, Claude has to open itself and mark as read by hand.
 - **Videos and podcasts** give ideas. What they claim is proven elsewhere, and nothing is downloaded from YouTube.
 - **While you learn**, the tutor looks things up before stating them, says "I don't know for certain", and corrects the course openly.
@@ -163,7 +164,7 @@ The voice has been tried on Windows so far, macOS and Linux still need a test.
 
 **Can I have several courses?** Yes. The last one you built is active. Name another one when you start a session, and the tutor switches.
 
-**Can a course contain mistakes?** Yes. Claude can be wrong even with sources. The evidence file, the script and the review lower the risk but do not remove it: a script finds an invented quote, but not a misunderstood one, and not a sentence that is missing from the evidence file. For health, law, money and electricity, ask a professional.
+**Can a course contain mistakes?** Yes. Claude can be wrong even with sources. The evidence file, the script and the review lower the risk but do not remove it: a script finds an invented quote, but not a misunderstood one, and not a sentence that is missing from the evidence file. The second check looks for exactly these, but it is an AI too and can miss some. For health, law, money and electricity, ask a professional.
 
 **Does it adapt to how I learn?** Yes. You say whether you like to try, see an example or read first, which material you prefer and how long a session should be. After two modules the tutor asks what helped and adapts. It does not sort you into a "learning type": [a review of the research](https://digitalcommons.usf.edu/psy_facpub/1765/) found no adequate evidence that this helps. Practice and recall stay for everyone.
 
