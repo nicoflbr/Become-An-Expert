@@ -1,56 +1,45 @@
-<h1 align="center"><img src="docs/images/logo.svg" alt="" width="96"><br>Become an Expert</h1>
+<div align="center">
 
-<p align="center"><b>Pick a topic. Get a real course. Become good at it.</b><br>
-A plugin for Claude Code that researches and builds a hands-on course on any topic, tutors you through it, and shows your progress beside the chat.</p>
+<img src="docs/images/logo.svg" alt="" width="88" height="88">
 
-<p align="center">
-  <a href="https://github.com/nicoflbr/Become-An-Expert/actions/workflows/tests.yml"><img src="https://github.com/nicoflbr/Become-An-Expert/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Claude Code plugin">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3f8f50" alt="MIT license"></a>
-</p>
+# Become an Expert
 
-<p align="center">
-  <a href="#why">Why</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#is-it-true">Is it true?</a> ·
-  <a href="#pictures-videos-and-sound">Media</a> ·
-  <a href="#the-panel">The panel</a> ·
-  <a href="#the-learning-record">Learning record</a> ·
-  <a href="#faq">FAQ</a> ·
-  <a href="#privacy">Privacy</a>
-</p>
+**Pick a topic. Get a real course. Become good at it.**<br>
+A plugin for Claude Code that builds a hands-on course on any topic, proves what it teaches, and tutors you until you can do it without help.
+
+[![Tests](https://github.com/nicoflbr/Become-An-Expert/actions/workflows/tests.yml/badge.svg)](https://github.com/nicoflbr/Become-An-Expert/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/nicoflbr/Become-An-Expert?color=3f8f50&label=release)](https://github.com/nicoflbr/Become-An-Expert/releases/latest)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](https://code.claude.com/docs/en/overview)
+[![MIT license](https://img.shields.io/badge/license-MIT-3f8f50)](LICENSE)
+
+[**Quick start**](#quick-start) · [Example course](examples/sql-basics/start.md) · [How it works](#how-it-works) · [FAQ](#faq) · [Changelog](CHANGELOG.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/session-dark.png">
   <img src="docs/images/session-light.png" alt="A learning session: the tutor asks a review question, the learner answers with a reason, the panel shows level, reviews and stages">
 </picture>
 
+</div>
+
 ## Why
 
 Asking an AI to explain something feels like learning. A week later little is left, and nobody checked whether the explanation was true.
 
-Become an Expert is built around what is missing:
-
-- **Proof for every claim.** Nothing is taught from memory. Each claim is listed with its source, the wording found there and the date, or with the command that proves it. A script opens the sources and looks for that wording. Without proof, no course.
-- **A lab for any topic, with faults built in.** You build, predict, break and repair. Finding the planted fault is part of the course, in SQL as well as in a language or a craft.
-- **Fixed pass criteria.** You see from the start what counts. A module is passed when you meet its criteria without help, and half right is half right.
-- **Pictures, videos and sound.** Drawn, animated and spoken on your own computer, where they show more than words.
-- **Progress beside the chat.** Level, next module and due reviews stay in view while you learn.
-
-And what a good tutor does anyway: small hints instead of solutions, reviews after 2 days, 1 week and 1 month with new cases, no streaks and no pressure. A course is a folder of Markdown that belongs to you, readable anywhere, for example in Obsidian.
+- **Proof for every claim.** Each one is listed with its source and the exact wording, and a script checks it. Without proof, no course.
+- **You do it yourself.** Every topic gets a lab with planted faults: build, predict, break, repair.
+- **Passed means passed.** Two to four fixed criteria per module, met without help. Half right is half right.
+- **It sticks.** Reviews after 2 days, 1 week and 1 month, always with a new case.
+- **It is yours.** A course is a folder of Markdown, readable anywhere, for example in Obsidian.
 
 ## Quick start
 
-You need [Claude Code](https://code.claude.com/docs/en/overview). Python 3.11 or newer is recommended for the structure check.
+You need [Claude Code](https://code.claude.com/docs/en/overview) 2.1.275 or later. Python 3.11 or newer is recommended, it runs the checks.
 
-**1. Install.** In a terminal session of Claude Code (2.1.275 or later):
+**1. Install** in a terminal session of Claude Code:
 
 ```
 /plugin install become-an-expert --marketplace nicoflbr/Become-An-Expert
 ```
-
-The desktop app on the same computer uses it too, in new local sessions. To manage it there, click **+** next to the prompt box and open the plugin browser.
 
 **2. Build a course.** Say what you want to be able to do:
 
@@ -58,30 +47,51 @@ The desktop app on the same computer uses it too, in new local sessions. To mana
 /become-an-expert:new-course I want to run a small company network safely on my own
 ```
 
-Claude asks about your goal, the language and how you like to learn, finds out what you already know with a few short questions, researches, and shows you the outline. Nothing is built before you approve it.
-
-**3. Learn.**
+**3. Learn.** Just send it and pick what is due or comes next:
 
 ```
 /become-an-expert:learn
 ```
 
-Just send it. You get a choice of what is due, what comes next and your other courses. If you already know what you want, add it: `/become-an-expert:learn M03`.
-
-> [!NOTE]
-> Building a course is thorough on purpose and uses a noticeable part of your Claude usage. Learning sessions need far less.
-
 > [!IMPORTANT]
-> This is an early version (0.4). The parts are tested, but building a full course from start to finish has not been tried out yet. Please report what does not work.
+> This is an early version (0.4). A first full course with twelve modules has been built with it, but nobody has learned one through to the end yet. Building is thorough on purpose and uses a noticeable part of your Claude usage, learning sessions need far less. Please report what does not work.
+
+<details>
+<summary><b>Using the desktop app</b></summary><br>
+
+The desktop app on the same computer uses the plugin too, in new local sessions. To manage it there, click **+** next to the prompt box and open the plugin browser.
+
+</details>
+
+## What a course looks like
+
+From the [example course on SQL](examples/sql-basics/start.md), two modules you can read right here:
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/story.gif" alt="Animated story: a guard with a list of names cannot decide about a guest, because one line on the list is unknown"><br><b>Stories</b><br>Animated and narrated. This one runs faster and without sound, here is the <a href="examples/sql-basics/media/m01-story.mp4">original</a>.</td>
+<td width="50%" valign="top"><img src="examples/sql-basics/media/m01-filter.png" alt="A picture from the example course: a filter has three answers, and only one of them keeps the row"><br><b>Pictures</b><br>One idea each, drawn where a picture shows more than words.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/record.png" alt="Learning record of the example course: goal, period, one of two modules passed, and the criteria met without help"><br><b>Learning record</b><br>A PDF of what you have shown without help. Useful for your manager or an application, but not a recognised certificate.</td>
+<td width="50%" valign="top"><br><b>And in the folder</b>
+<ul>
+<li><a href="examples/sql-basics/modules/M01%20Missing%20values.md">A module</a>: goal, exercises, cheat sheet, pass criteria</li>
+<li><a href="examples/sql-basics/lab">The lab</a>: tests that fail until you repair the queries</li>
+<li><a href="examples/sql-basics/evidence.md">The evidence</a>: every claim with its proof</li>
+<li><a href="examples/sql-basics/progress.md">Your progress</a>: journal, gaps, next review</li>
+</ul></td>
+</tr>
+</table>
+
+Not only for code. A lab is whatever lets you do the real thing safely: role play for a language, invented case files for law or history, a measured log for a craft.
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Goal and level check] --> B[Research] --> C[Outline] --> D{You approve}
-  D --> E[Modules and lab] --> F[Checks] --> G[Learn]
-  G --> H[Review] --> G
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.png">
+  <img src="docs/images/flow-light.png" alt="From goal to course: goal, research, outline, build, check. Nothing is built before you approve the outline. Then you learn, with reviews after 2 days, 1 week and 1 month">
+</picture>
 
 Each module follows the same path:
 
@@ -94,34 +104,49 @@ Each module follows the same path:
 | **Explain** | tell it from memory and defend a decision |
 | **Pass** | two to four fixed criteria, visible from the start |
 
-It is not only for code. A lab is whatever lets you do the real thing safely: test files for software, role play for a language, invented case files for law or history, a measured log for a craft.
-
-Look at the [example course](examples/sql-basics/start.md): two modules on SQL with a lab whose tests fail until you repair the queries.
-
-Want something to show for it? Where they exist, the outline names certificates and free courses that fit the topic, what they really prove, and how to add them to LinkedIn. They are always optional.
-
-The tutor can also suggest skills for your LinkedIn profile or CV, with a short text to copy. A skill comes up only once you have passed all of its modules and still knew them after a month of reviews. You add it yourself, the plugin never touches your profile.
-
 ## Is it true?
 
 A learner cannot tell a wrong fact from a right one, so truth comes before everything else here.
 
-| When | What protects you |
-|---|---|
-| Writing | first the proof, then the sentence: official documentation, standards, laws and studies before blogs |
-| Risky claims | health, law, money, safety and disputed points need two independent proofs |
-| Checking | a script opens the sources and looks for the quoted wording. A dead link or a wording that is not there stops the course. What it cannot read, Claude has to open itself and mark as read by hand |
-| Videos and podcasts | a source of ideas and demonstrations. What they claim is proven elsewhere, and the plugin downloads nothing from YouTube |
-| Reviewing | a sceptical pass through every page, picture, video and solution |
-| Learning | the tutor looks things up before stating them, says "I don't know for certain", and corrects the course openly |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/proof-dark.png">
+  <img src="docs/images/proof-light.png" alt="The course says that a row whose condition is NULL is dropped by WHERE. The evidence file quotes the SQLite documentation. If the script finds the wording on the page, the claim may stay. If not, or if the link is dead, the course is not released">
+</picture>
 
-You can check it yourself: here is the [evidence file of the example](examples/sql-basics/evidence.md).
+- **Risky claims** about health, law, money or safety need two independent proofs.
+- **What the script cannot read**, Claude has to open itself and mark as read by hand.
+- **Videos and podcasts** give ideas. What they claim is proven elsewhere, and nothing is downloaded from YouTube.
+- **While you learn**, the tutor looks things up before stating them, says "I don't know for certain", and corrects the course openly.
 
-## Pictures, videos and sound
+This lowers the risk, it does not remove it: see [Can a course contain mistakes?](#faq)
 
-<img src="examples/sql-basics/media/m01-filter.png" alt="A picture from the example course: a filter has three answers, and only one of them keeps the row" width="620">
+## The panel
 
-The example course also has a [narrated video](examples/sql-basics/media/m01-story.mp4) of 56 seconds. Everything is made on your computer from a page Claude writes. The scripts upload nothing, and the browser they start in the background cannot look up other addresses.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
+  <img align="right" src="docs/images/panel-light.png" alt="The panel, compact and with all modules: session time, level, next module, reviews and stages" width="400">
+</picture>
+
+A learning session opens it by itself, `/course` does too.
+
+- Time of this session
+- Your level, named after your field
+- The next module and due reviews
+- All stages, with every module if you like
+- **Export what I can do** writes the learning record. Gaps, notes and points stay out, your name appears only if you want it
+
+Labels are in English or German. The course itself can be in any language.
+
+No streaks and no pressure.
+
+<sub>Pictures are drawn from the panel's own code with example data. Fonts and colours follow your app, and the chat text is an example.</sub>
+
+<br clear="both">
+
+<details>
+<summary><b>What pictures, videos and sound need</b></summary><br>
+
+Everything is made on your computer from a page Claude writes. The scripts upload nothing, and the browser they start in the background cannot look up other addresses.
 
 | You have | You get |
 |---|---|
@@ -132,24 +157,7 @@ The example course also has a [narrated video](examples/sql-basics/media/m01-sto
 
 The voice has been tried on Windows so far, macOS and Linux still need a test.
 
-## The panel
-
-`/course` opens it, and a learning session opens it by itself.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
-  <img src="docs/images/panel-light.png" alt="The panel, compact and with all modules: session time, level, next module, reviews and stages" width="620">
-</picture>
-
-It shows the time of this session, your level, the next module, due reviews and all stages. Levels are named after your field and grow with sessions and passed modules. Labels are in English or German, the course itself can be in any language.
-
-<sub>Pictures are drawn from the panel's own code with example data. Fonts and colours follow your app, and the chat text is an example.</sub>
-
-## The learning record
-
-**Export what I can do** in the panel writes a PDF of what you have shown so far, at any point of the course: each passed module with the criteria you met without help. Gaps, notes and points stay out, your name appears only if you want it.
-
-It is useful for a conversation with your manager, an application or your own overview. It is not a recognised certificate, and it says so.
+</details>
 
 ## FAQ
 
@@ -160,6 +168,8 @@ It is useful for a conversation with your manager, an application or your own ov
 **Does it adapt to how I learn?** Yes. You say whether you like to try, see an example or read first, which material you prefer and how long a session should be. After two modules the tutor asks what helped and adapts. It does not sort you into a "learning type": [a review of the research](https://digitalcommons.usf.edu/psy_facpub/1765/) found no adequate evidence that this helps. Practice and recall stay for everyone.
 
 **Will I really become an expert?** A course gives you a tested foundation and the habits of one. Real experience with real consequences still has to come on top.
+
+**Can I show what I learned?** The outline names certificates and free courses that fit, where they exist, and what they really prove. The tutor can also suggest a skill for your LinkedIn profile or CV, once you have passed all its modules and still knew them after a month of reviews. You add it yourself, the plugin never touches your profile.
 
 **How do I update?** `claude plugin update become-an-expert@become-an-expert`. Automatic updates are off unless you turn them on for this marketplace under `/plugin`, **Marketplaces**.
 
