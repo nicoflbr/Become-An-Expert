@@ -227,6 +227,14 @@ class Sources(Case):
             self.assertEqual(problems, [])
             self.assertIn("not read by the script", hints[0])
 
+    def test_videos_are_never_opened_and_need_a_person(self):
+        with mock.patch.object(course.urllib.request, "urlopen", side_effect=AssertionError("opened")):
+            for url in ("https://www.youtube.com/watch?v=x", "https://youtu.be/x?t=95"):
+                for checked, problem in (("2026-12-30", True), ("2026-12-30 by hand", False)):
+                    row = f"| M01 | claim | [x]({url}) | what is said there | {checked} |"
+                    (self.folder / "evidence.md").write_text(row, encoding="utf-8")
+                    self.assertEqual(bool(course.check_sources(self.folder)[0]), problem)
+
     def test_wording_means_the_same_words(self):
         for wrong in ("safe to eat raw flour", "effective against mould", "Bake at 25 Grad", "at 18 degrees", "a hidden remark here"):
             with self.subTest(wrong):

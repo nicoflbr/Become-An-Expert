@@ -43,6 +43,7 @@ Read `references/quality.md` first, it sets the rules for facts. Then find out:
 - What do practitioners in this field really do, and what separates an expert from someone competent? Use job profiles, exam objectives, standards, professional bodies, established textbooks and course outlines.
 - Which misconceptions and mistakes are typical? They become exercises.
 - Which ways, tools and schools exist, also those the learner did not name? Compare them for this learner: what for, cost, limits, who gets the data, what is lost on a switch. End with one recommendation and when it would be wrong, not with a list of options.
+- What do practitioners show in talks, lectures, demonstrations and podcasts that is written nowhere? Use them as leads, see "Videos, talks and podcasts" in `references/quality.md`.
 - What does the learner not know to ask? Compare your notes with at least two outside outlines of the field, such as a competence framework, an exam syllabus or a textbook's contents. Every area there is covered, or left out on purpose with a reason.
 - What is current? Names, versions, prices, laws and recommendations change.
 - Which certificates or free courses fit, for those who want proof, and which skills will the course show? Read `references/credentials.md`.

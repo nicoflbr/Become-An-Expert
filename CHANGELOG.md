@@ -4,6 +4,7 @@
 
 - `/become-an-expert:learn` without a module shows a choice to click: what is due, what comes next, other courses, any other module. Nobody has to know the name of a module
 - `new-course` treats what you name as a direction, not as the full list: it compares all common ways and tools, checks the outline against outside frameworks, says what it added and recommends one way
+- Research includes talks, videos and podcasts as leads, with rules for what they may prove. Nothing is downloaded from YouTube
 - It asks whether you will do this alone, in a team or in an organisation, and teaches that part too
 - An existing course can grow: new modules get the next number, your progress stays untouched
 - Multiple choice questions say whether one or several answers are right

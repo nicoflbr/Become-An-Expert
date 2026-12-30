@@ -111,6 +111,7 @@ A learner cannot tell a wrong fact from a right one, so truth comes before every
 | Writing | first the proof, then the sentence: official documentation, standards, laws and studies before blogs |
 | Risky claims | health, law, money, safety and disputed points need two independent proofs |
 | Checking | a script opens the sources and looks for the quoted wording. A dead link or a wording that is not there stops the course. What it cannot read, Claude has to open itself and mark as read by hand |
+| Videos and podcasts | a source of ideas and demonstrations. What they claim is proven elsewhere, and the plugin downloads nothing from YouTube |
 | Reviewing | a sceptical pass through every page, picture, video and solution |
 | Learning | the tutor looks things up before stating them, says "I don't know for certain", and corrects the course openly |
 

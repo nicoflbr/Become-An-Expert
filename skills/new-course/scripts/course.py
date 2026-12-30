@@ -43,6 +43,7 @@ MATH = re.compile(r"\$\$.*?\$\$|\$[^$\n]+\$", re.S)
 UNSPACED = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
 WORD = re.compile(rf"(?:(?<!\w)[-\u2212])?\d+(?:[.,:]\d+)*|[{UNSPACED}]|[^\W\d_{UNSPACED}]+")
 PAGE_SECONDS, PAGE_BYTES = 45, 30_000_000
+VIDEO_SITES = {"youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com"}
 KEPT_DAYS = 28  # reviews run over 2 days, 1 week and 1 month
 
 
@@ -271,6 +272,8 @@ def fetch(url):
     """Returns (text, trouble). Trouble 'gone' or 'no such site' means the source does not exist."""
     until, data = time.monotonic() + PAGE_SECONDS, bytearray()
     try:
+        if site(url) in VIDEO_SITES:
+            return "", "is a video"  # YouTube forbids automated access, and its page does not hold what is said
         # Letters such as ö are allowed in a page, but not in a request.
         request = urllib.request.Request(percent(url, safe="%/:=&?~#+!$,;'@()*[]"), headers={"User-Agent": "Mozilla/5.0 (compatible; course-check)"})
         with urllib.request.urlopen(request, timeout=20) as answer:
