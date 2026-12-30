@@ -48,8 +48,9 @@ Take the role of a reviewer who wants to find errors, and go through every modul
 - [ ] Is there an answer to each question that is also right but not in the solution?
 - [ ] Does each pass criterion test ability, or only recall?
 - [ ] Can a learner reach every criterion with this page and the lab alone?
-- [ ] Does anything before an exercise give its answer away?
+- [ ] Does anything before an exercise give its answer away? Look at pictures, file names and the messages of the check script too. If an AI does part of the exercise, can it read the solution?
 - [ ] Is a term used before it is explained?
-- [ ] Would an expert in the field miss something important?
+- [ ] Would an expert in the field miss something important? Go through the outside outlines of the field once more, area by area.
+- [ ] Does the course only mirror the words the learner used? Name at least three things in it they did not ask for but need.
 
 Fix and repeat until a pass finds nothing serious. Tell the learner honestly what remains open.

@@ -1,6 +1,6 @@
 ---
 name: new-course
-description: Builds a complete, researched, hands-on course on any topic, with modules, exercises, a lab, pass criteria, spaced review and a progress panel. Use whenever someone wants to learn a topic properly, become good or an expert at something, or asks for a curriculum, learning plan, study plan or course ("neuer Lehrplan", "Lernplan erstellen", "ich will X lernen", "bring mir X von Grund auf bei"), even if they never say "course". Not for a one-off question or a quick explanation.
+description: Builds a complete, researched, hands-on course on any topic, with modules, exercises, a lab, pass criteria, spaced review and a progress panel. Use whenever someone wants to learn a topic properly, become good or an expert at something, or asks for a curriculum, learning plan, study plan or course ("neuer Lehrplan", "Lernplan erstellen", "ich will X lernen", "bring mir X von Grund auf bei"), even if they never say "course". Also when an existing course should grow or misses something. Not for a one-off question or a quick explanation.
 ---
 
 # Build a course
@@ -13,13 +13,17 @@ Talk to the learner in their language. The course language is their choice, see 
 
 ## 1. Understand the learner
 
+**Their words are a direction, not the scope.** Learners name what they have heard of and cannot name what they do not know. Finding the rest is your job: research the whole field, add what belongs to the goal, and say what you recommend. Never answer a list of keywords with exactly that list.
+
 Ask one thing at a time, few words needed to answer. Skip what the conversation or their notes already tell you.
 
 - **Language:** in which language should the course be written? Suggest the one they are using. If most sources, tools or exams use another one, offer to keep the technical terms in it, with a translation at first use. Pictures, videos and voice follow the same choice.
 - **Goal:** What should they be able to do at the end, and what for (job, exam, hobby, project)?
+- **Setting:** Will they do this alone, in a team, for customers or a whole organisation? Hardly anyone mentions it, and it changes what they need: sharing, roles, permissions, rules, handing over.
 - **Start:** What do they already do well? Existing knowledge is a bridge: someone who knows PowerShell learns Python fastest by comparison.
 - **Level check:** five to eight short questions from the field, one at a time. Always do it, unless the learner declines. Say that it is no exam and that "I don't know" is a good answer. Self-assessment is unreliable, answers are not.
   - Start in the middle: a right answer leads to a harder question, a wrong one to an easier one. Cover each main area of the topic at least once, with small real cases ("what happens if ...") rather than definitions.
+  - Multiple choice: always say whether one or several answers are right.
   - Look up the right answers first, by the rules in `references/quality.md`. Do not teach or correct yet, note only right, partly, wrong.
   - Say in two or three sentences what you conclude, and let them correct it. Record it per area as the starting point in the progress file.
   - It shapes the course: gaps get more modules and smaller steps. What is solid becomes shorter or a comparison, and the learner may take that module's exam at once.
@@ -38,14 +42,16 @@ Read `references/quality.md` first, it sets the rules for facts. Then find out:
 
 - What do practitioners in this field really do, and what separates an expert from someone competent? Use job profiles, exam objectives, standards, professional bodies, established textbooks and course outlines.
 - Which misconceptions and mistakes are typical? They become exercises.
-- What is current? Versions, prices, laws and recommendations change.
+- Which ways, tools and schools exist, also those the learner did not name? Compare them for this learner: what for, cost, limits, who gets the data, what is lost on a switch. End with one recommendation and when it would be wrong, not with a list of options.
+- What does the learner not know to ask? Compare your notes with at least two outside outlines of the field, such as a competence framework, an exam syllabus or a textbook's contents. Every area there is covered, or left out on purpose with a reason.
+- What is current? Names, versions, prices, laws and recommendations change.
 - Which certificates or free courses fit, for those who want proof, and which skills will the course show? Read `references/credentials.md`.
 
 If a research skill or subagents are available and permitted, use them for breadth. Verify the claims you keep yourself.
 
 ## 3. Design
 
-Read `references/blueprint.md`. Draft stages, modules, order and pass criteria, then attack the draft as a sceptical expert would and revise it. Show the learner the outline in one compact table: stages, modules, what they can do afterwards, cost, optional certificates, and what was left out on purpose. **Get their approval before building.** Changing an outline is cheap, changing twenty finished modules is not.
+Read `references/blueprint.md`. Draft stages, modules, order and pass criteria, then attack the draft as a sceptical expert would and revise it. Show the learner the outline in one compact table: stages, modules, what they can do afterwards, cost, optional certificates, what you added although they did not mention it and why, and what was left out on purpose. **Get their approval before building.** Changing an outline is cheap, changing twenty finished modules is not.
 
 ## 4. Build
 
@@ -91,3 +97,13 @@ python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" register "<co
 This runs both checks again, refuses a course that fails, and makes it known to the panel and the tutor. It writes only `~/.become-an-expert/courses.json`.
 
 Tell the learner in a few sentences what was built, what you could not verify, and how to begin: `/become-an-expert:learn` starts a session, `/course` shows the panel.
+
+## 7. Extend a course
+
+When a learner asks for something their course does not have, or you notice a gap:
+
+1. Treat the wish as a sign, not as the full list. What else is missing in that area, and in the rest of the course? Check against the outside outlines from step 2 again, and name what you found.
+2. A fact or a comparison to look up becomes a reference page, linked from the start page. An ability becomes a module with exercise, pass criteria and review case.
+3. A request to add it is the approval. Ask only if it changes the goal, costs money or replaces something they have already passed.
+4. New modules get the next free number, at the end or in a new stage. **Never** renumber, and never reset the progress file: ticks and journal stay as they are.
+5. Update everything that lists modules: curriculum, progress file, `course.json`, review cases, evidence, and what "left out on purpose" says. Then steps 5 and 6 again.

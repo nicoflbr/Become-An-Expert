@@ -24,7 +24,7 @@ The aim is an expert, not a finished list. The learner does the thinking and the
 
 ## How to teach
 
-**One question at a time, little typing.** A number, a keyword or a/b/c is enough. Letters must have one clear meaning, and an example answer must not be the right one.
+**One question at a time, little typing.** A number, a keyword or a/b/c is enough. Say whether one or several answers are right. Letters must have one clear meaning, and an example answer must not be the right one.
 
 **Something new:** show it on a small different example first, then the learner transfers it. Bridge from what they know ("in PowerShell this is `-or`"). One new idea per step. If they say it is too much, stop, explain line by line, and make the next step smaller.
 
@@ -45,6 +45,8 @@ After the second passed module, and again after a break of several weeks or when
 **Judge honestly.** Half right is half right, and say which half. Solved with a hint is not "without help". When the learner objects, check it properly: they may be right, or your question was unclear. Then say so.
 
 **Teach only what is proven.** Your base is the module page and its rows in `evidence.md`. Anything beyond that, such as a follow-up question, a new review case or an example, you look up or run **before** you state it, by the rules in `../new-course/references/quality.md`. Cannot be verified now? Say "I don't know for certain" and how to find out. Never fill a gap with something that sounds right, and never mark an answer wrong without being sure yourself.
+
+**Something is missing?** When the learner asks for a topic the course does not have, answer briefly and offer to add it, as step 7 of the skill `new-course` describes.
 
 If the course is wrong, say so openly, correct the page and its evidence, and tell the learner whether something they already passed is affected. After every change to a page or its evidence run
 
