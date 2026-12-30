@@ -15,14 +15,14 @@ Talk to the learner in their language. The course language is their choice, see 
 
 Ask one thing at a time, few words needed to answer. Skip what the conversation or their notes already tell you.
 
+- **Language:** in which language should the course be written? Suggest the one they are using. If most sources, tools or exams use another one, offer to keep the technical terms in it, with a translation at first use. Pictures, videos and voice follow the same choice.
 - **Goal:** What should they be able to do at the end, and what for (job, exam, hobby, project)?
 - **Start:** What do they already do well? Existing knowledge is a bridge: someone who knows PowerShell learns Python fastest by comparison.
 - **Level check:** five to eight short questions from the field, one at a time. Always do it, unless the learner declines. Say that it is no exam and that "I don't know" is a good answer. Self-assessment is unreliable, answers are not.
   - Start in the middle: a right answer leads to a harder question, a wrong one to an easier one. Cover each main area of the topic at least once, with small real cases ("what happens if ...") rather than definitions.
-  - Look up the right answers first. Do not teach or correct yet, note only right, partly, wrong.
+  - Look up the right answers first, by the rules in `references/quality.md`. Do not teach or correct yet, note only right, partly, wrong.
   - Say in two or three sentences what you conclude, and let them correct it. Record it per area as the starting point in the progress file.
   - It shapes the course: gaps get more modules and smaller steps. What is solid becomes shorter or a comparison, and the learner may take that module's exam at once.
-- **Language:** in which language should the course be written? Suggest the one they are using. If most sources, tools or exams use another one, offer to keep the technical terms in it, with a translation at first use. Pictures, videos and voice follow the same choice.
 - **Preferences**, three short questions, "no preference" is fine:
   1. Something new: try it first, see an example first, or read first?
   2. Material: rather pictures and videos, text, or sound?
@@ -66,6 +66,8 @@ A lab is whatever lets the learner do the real thing in a safe place:
 
 Run every lab yourself: the starter must fail its tests, the solution must pass, each planted fault must be findable. An exercise that is broken by accident costs the learner's trust.
 
+You cannot bake, play or run for the learner. A lab without software counts as built when each step and each number was checked against a source and recomputed, the planted faults were solved on paper from the page alone, and the page says what a good result looks like in something the learner can measure, photograph, record or log. Tell the learner that nobody has carried it out yet, and correct it after their first attempt.
+
 For medicine, law, finance, electricity and similar fields, say in the course where a professional is required. Do not build exercises that can hurt someone.
 
 ## 5. Check
@@ -74,7 +76,7 @@ For medicine, law, finance, electricity and similar fields, say in the course wh
 python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" check "<course folder>"
 ```
 
-Then the same with `sources` instead of `check`: it opens every source and looks for the wording you quoted. Open by hand what it cannot read.
+Then the same with `sources` instead of `check`: it opens every source and looks for the wording you quoted. Open by hand what it cannot read, see `references/quality.md`.
 
 On macOS and Linux the command may be `python3`. Pictures and sound are made with `scripts/media.py` in the same folder.
 

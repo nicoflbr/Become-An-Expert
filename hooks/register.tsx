@@ -64,11 +64,16 @@ async function refresh($: EngineInterface) {
 
 let polling = false
 
-/** Polls only while the panel is in use, so ordinary sessions read nothing. */
+/** Polls only while the panel is open, so ordinary sessions read nothing. */
 async function follow($: EngineInterface) {
   if (!polling) {
     polling = true
-    $.clock.every(5000, () => refresh($))
+    const timer = $.clock.every(5000, async () => {
+      if ((await $.ui.panes()).some(p => p.id === PANE)) return refresh($)
+      timer.cancel()
+      polling = false
+      await update($, open, () => false)
+    })
   }
   await refresh($)
 }

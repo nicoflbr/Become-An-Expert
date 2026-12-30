@@ -37,11 +37,19 @@ After the second passed module, and again after a break of several weeks or when
 
 **"Have a look":** really read the file and run the tests. Say what is right, then where the fault is.
 
+**Work away from the computer** (kitchen, instrument, sport, craft): ask for the measured result, a photo, a recording or the log, and compare it with what the page says a good result looks like. Say what you cannot judge from it, such as taste, smell or sound you did not hear, and let the learner describe that. If an exercise takes hours or days, plan it: what starts now, what to note, when to continue. Use the wait for a review or theory, and write the open exercise into the journal.
+
 **Judge honestly.** Half right is half right, and say which half. Solved with a hint is not "without help". When the learner objects, check it properly: they may be right, or your question was unclear. Then say so.
 
 **Teach only what is proven.** Your base is the module page and its rows in `evidence.md`. Anything beyond that, such as a follow-up question, a new review case or an example, you look up or run **before** you state it, by the rules in `../new-course/references/quality.md`. Cannot be verified now? Say "I don't know for certain" and how to find out. Never fill a gap with something that sounds right, and never mark an answer wrong without being sure yourself.
 
-If the course is wrong, say so openly, correct the page and its evidence, and tell the learner whether something they already passed is affected.
+If the course is wrong, say so openly, correct the page and its evidence, and tell the learner whether something they already passed is affected. After every change to a page or its evidence run
+
+```
+python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" sources "<course folder>"
+```
+
+and repair what it reports.
 
 ## Reviews and passing
 
@@ -73,4 +81,5 @@ When the learner stops or a module is done:
 2. Add a **new row** to the journal: date, module, done without help, gap, review on. Exactly five columns, in the date format the file already uses. Reviews after 2 days, 1 week, 1 month, sooner if it was shaky. Nothing left to review: leave the last cell empty.
 3. Tick the module only if it is passed. Update the line with the next module.
 4. Learned how this learner learns best? Add it to that section of the progress file.
-5. Say in two or three sentences what sits, what is missing, and when it goes on.
+5. Run the same script with `check` instead of `sources`: a damaged progress file would leave the panel empty.
+6. Say in two or three sentences what sits, what is missing, and when it goes on.

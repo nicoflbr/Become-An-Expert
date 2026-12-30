@@ -2,6 +2,7 @@
 
     python course.py check <course folder>      structure and evidence, offline
     python course.py sources <course folder>    opens every source and looks for the quoted wording
+    python course.py show <url> <words>          what a page says around these words, to quote it
     python course.py register <course folder>
     python course.py use <id>
     python course.py list
@@ -15,14 +16,17 @@ import http.client
 import json
 import os
 import re
+import socket
 import sys
+import time
+import unicodedata
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote as percent
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 REQUIRED = ("goal", "practice", "pass", "sources")
 SYNCED = ("onedrive", "dropbox", "icloud", "google drive")
@@ -32,6 +36,15 @@ LINK = re.compile(r"\[([^\]]*)\]\((<[^>]*>|[^)\s]*)\)")
 # With < > around it, or bare with balanced brackets, as in .../wiki/Null_(SQL)
 URL = re.compile(r"\]\(<?(https?://(?:[^()<>\s]|\([^()<>\s]*\))+)>?\)")
 CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
+MATH = re.compile(r"\$\$.*?\$\$|\$[^$\n]+\$", re.S)
+# Scripts written without spaces: every character counts as a word.
+UNSPACED = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
+WORD = re.compile(rf"(?:(?<!\w)[-\u2212])?\d+(?:[.,:]\d+)*|[{UNSPACED}]|[^\W\d_{UNSPACED}]+")
+PAGE_SECONDS, PAGE_BYTES = 45, 30_000_000
+
+
+class Unusable(Exception):
+    """A file that cannot be read at all, with a sentence for the author."""
 
 
 def registry_file():
@@ -57,7 +70,28 @@ def iso_date(text):
 
 
 def read(path):
-    return path.read_text(encoding="utf-8-sig")
+    try:
+        return path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        raise Unusable(f"{path.name}: is not saved as UTF-8") from None
+    except OSError as error:
+        raise Unusable(f"{path.name}: {error.strerror or error}") from None
+
+
+def read_course(folder):
+    try:
+        course = json.loads(read(folder / "course.json"))
+    except ValueError as error:
+        raise Unusable(f"course.json: {error}") from None
+    if not isinstance(course, dict):
+        raise Unusable("course.json: must be an object in { }")
+    for key in ("id", "title", "language", "goal", "progress", "modules", "evidence", "lab"):
+        if key in course and not isinstance(course[key], str):
+            raise Unusable(f"course.json: {key} must be text")
+    for key in ("levels", "built", "planned"):
+        if key in course and not (isinstance(course[key], list) and all(isinstance(x, str) for x in course[key])):
+            raise Unusable(f"course.json: {key} must be a list of texts")
+    return course
 
 
 def section(text, marker):
@@ -73,7 +107,7 @@ def lab_path(folder, course):
 
 def check_progress(text, problems):
     """Returns the modules as {number: full name}."""
-    modules, following = {}, None
+    modules, following, learned = {}, None, []
     for raw in text.splitlines():
         line = plain(raw)
         found = MODULE.match(line)
@@ -88,12 +122,16 @@ def check_progress(text, problems):
             following = number.group() if number else None
         cells = [plain(c) for c in re.split(r"(?<!\\)\|", raw)[1:-1]]
         if len(cells) > 1 and re.match(r"M\d+", cells[1]):
+            learned.append(re.match(r"M\d+", cells[1]).group())
             if len(cells) != 5:
                 problems.append(f"progress: journal row needs 5 columns, has {len(cells)}: {raw[:60]}")
             elif not iso_date(cells[0]) or (cells[4] and not iso_date(cells[4])):
                 problems.append(f"progress: journal row with an unreadable date: {raw[:60]}")
     if not modules:
         problems.append("progress: no modules found")
+    for nr in dict.fromkeys(learned):
+        if nr not in modules:
+            problems.append(f"progress: the journal names {nr}, which does not exist")
     if following and following not in modules:
         problems.append(f"progress: next module {following} does not exist")
     if not following and re.search(r"^- \[ \] \[{1,2}M\d+ ", text, re.M):
@@ -103,10 +141,26 @@ def check_progress(text, problems):
 
 def evidence_rows(text):
     """Rows of the evidence table: module, claim, evidence, wording or result, checked."""
-    for raw in text.splitlines():
-        cells = [c.strip() for c in re.split(r"(?<!\\)\|", raw)[1:-1]]
-        if cells and re.match(r"M\d+", plain(cells[0])):
-            yield raw, cells
+    def split(line):
+        return [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
+
+    def rule(line):
+        return bool(re.fullmatch(r"[\s|:-]*-[\s|:-]*", line)) and "|" in line
+
+    lines = text.splitlines()
+    for raw, after in zip(lines, [*lines[1:], ""]):
+        if raw.lstrip().startswith("|") and not rule(raw) and not rule(after):
+            yield raw, split(raw.strip())
+
+
+def checked_on(cell):
+    """Reads `2027-01-06` or `2027-01-06 by hand`. Returns (date, read by a person)."""
+    day, _, rest = cell.partition(" ")
+    return (iso_date(day), bool(rest)) if rest.strip() in ("", "by hand") else (None, False)
+
+
+def site(url):
+    return (urlsplit(url).hostname or "").removeprefix("www.")
 
 
 def wordings(cell):
@@ -125,14 +179,17 @@ def check_evidence(folder, course, modules, planned, problems):
             problems.append(f"{where}: needs 5 columns, has {len(cells)}")
             continue
         module, claim, evidence, wording, checked = cells
-        nr = re.match(r"M\d+", plain(module)).group()
-        if nr not in modules:
+        found = re.match(r"M\d+", plain(module))
+        nr = found.group() if found else None
+        if not nr and module != "-":
+            problems.append(f"{where}: starts with no module number, or - for the whole course")
+        elif nr and nr not in modules:
             problems.append(f"{where}: module does not exist")
-        else:
+        elif nr:
             count[nr] += 1
         links, ran = URL.findall(evidence), bool(re.search(r"`[^`]+`", evidence))
         quotes = wordings(wording)
-        when = iso_date(checked)
+        when, _ = checked_on(checked)
         if not claim.strip("! "):
             problems.append(f"{where}: no claim")
         if not links and not ran:
@@ -142,67 +199,112 @@ def check_evidence(folder, course, modules, planned, problems):
         if len(quotes) < max(len(links), 1):
             problems.append(f"{where}: needs the wording at each source, or the result of the command")
         for quote in quotes[: len(links)]:
-            if len(letters(quote)) < 8 or len(quote.split()) > 15:
-                problems.append(f"{where}: quote a short phrase, at most 15 words: {quote[:40]}")
-        if claim.startswith("!") and len({urlsplit(u).hostname for u in links}) + ran < 2:
+            if len(words(quote)) < 3 or len(quote.split()) > 15:
+                problems.append(f"{where}: quote a phrase of 3 to 15 words: {quote[:40]}")
+        if claim.startswith("!") and len({site(u) for u in links}) + ran < 2:
             problems.append(f"{where}: a risky claim needs two independent proofs")
     for nr, rows in count.items():
         if rows < 3 and nr not in planned:
             problems.append(f"evidence: {nr} has {rows} proven claims, needs at least 3")
 
 
-def letters(text):
-    """Only letters and digits, so line breaks, tags and quotation marks do not matter."""
-    return re.sub(r"[\W_]+", "", text).casefold()
+def words(text):
+    """The words and numbers of a text. Spelling counts, punctuation and line breaks do not."""
+    text = unicodedata.normalize("NFC", text).replace("\u00ad", "")
+    text = re.sub(r"\[\s*(?:\d{1,3}|[a-z])\s*\]", " ", text)  # footnote markers
+    return WORD.findall(text.casefold())
+
+
+def page_text(source):
+    source = re.sub(r"<!--.*?-->", " ", source, flags=re.S)
+    source = re.sub(r"<(script|style)\b.*?</\1>", " ", source, flags=re.S | re.I)
+    source = re.sub(r"</?(?:b|i|u|em|strong|mark|font|wbr)\b[^>]*>", "", source, flags=re.I)  # may stand inside a word
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", source))).strip()
 
 
 def fetch(url):
-    """Returns (text, trouble). Trouble 'gone' means the page does not exist."""
-    # Letters such as ö are allowed in a page, but not in a request.
-    request = urllib.request.Request(percent(url, safe="%/:=&?~#+!$,;'@()*[]"), headers={"User-Agent": "Mozilla/5.0 (compatible; course-check)"})
+    """Returns (text, trouble). Trouble 'gone' or 'no such site' means the source does not exist."""
+    until, data = time.monotonic() + PAGE_SECONDS, bytearray()
     try:
+        # Letters such as ö are allowed in a page, but not in a request.
+        request = urllib.request.Request(percent(url, safe="%/:=&?~#+!$,;'@()*[]"), headers={"User-Agent": "Mozilla/5.0 (compatible; course-check)"})
         with urllib.request.urlopen(request, timeout=20) as answer:
             kind = answer.headers.get_content_type()
             if not kind.startswith("text/") and "html" not in kind:
                 return "", f"is {kind}"
-            text = answer.read(8_000_000).decode(answer.headers.get_content_charset() or "utf-8", "replace")
+            while part := answer.read1(65536):
+                data += part
+                if time.monotonic() > until:
+                    return "", "took too long"
+                if len(data) > PAGE_BYTES:
+                    return "", "is too large"
+            charset = answer.headers.get_content_charset()
+        named = re.search(rb"<meta[^>]+charset=[\"']?([\w-]+)", data[:4096], re.I)
+        text = data.decode(charset or (named.group(1).decode() if named else "utf-8"), "replace")
     except urllib.error.HTTPError as error:
         return "", "gone" if error.code in (404, 410) else f"answered {error.code}"
     except (OSError, ValueError, LookupError, http.client.HTTPException) as error:
-        return "", f"could not be opened: {error}"
-    text = re.sub(r"<(script|style)\b.*?</\1>", " ", text, flags=re.S | re.I)
-    text = letters(html.unescape(re.sub(r"<[^>]+>", " ", text)))
+        missing = isinstance(getattr(error, "reason", None), socket.gaierror)
+        return "", "no such site" if missing else f"could not be opened: {error}"
+    text = page_text(text)
     return (text, "") if len(text) > 300 else ("", "shows no text without a browser")
 
 
 def check_sources(folder):
     """Returns (problems, hints). A quoted wording that is not on the page is a problem."""
-    problems, hints, quotes = [], [], {}
-    course = json.loads(read(folder / "course.json"))
+    problems, hints, quotes, by_hand = [], [], {}, set()
+    course = read_course(folder)
     for page in folder.rglob("*.md"):
         for url in URL.findall(CODE.sub("", read(page))):
             quotes.setdefault(url, [])
-    evidence = folder / course.get("evidence", "evidence.md")
+    evidence, commands = folder / course.get("evidence", "evidence.md"), 0
     for _, cells in evidence_rows(read(evidence)) if evidence.is_file() else ():
-        if len(cells) == 5:
-            for url, quote in zip(URL.findall(cells[2]), wordings(cells[3])):
-                quotes.setdefault(url, []).append(quote)
+        if len(cells) != 5:
+            continue
+        links = URL.findall(cells[2])
+        commands += len(wordings(cells[3])) > len(links) or not links
+        for url, quote in zip(links, wordings(cells[3])):
+            quotes.setdefault(url, []).append(quote)
+            if checked_on(cells[4])[1]:
+                by_hand.add(url)
     with ThreadPoolExecutor(8) as pool:
-        for (url, wanted), (text, trouble) in zip(quotes.items(), pool.map(fetch, quotes)):
-            if trouble == "gone":
-                problems.append(f"source does not exist: {url}")
-            elif trouble:
-                hints.append(f"open by hand, {trouble}: {url}")
-            else:
-                problems += [f"wording not found at {url}: {q}" for q in wanted if letters(q) not in text]
+        results = list(pool.map(fetch, quotes))
+    online = any(not trouble or trouble == "gone" or trouble.startswith("answered") for _, trouble in results)
+    for (url, wanted), (text, trouble) in zip(quotes.items(), results):
+        if trouble == "gone" or trouble == "no such site" and online:
+            problems.append(f"source does not exist: {url}")
+        elif trouble and wanted and url not in by_hand:
+            problems.append(f"the script cannot read this source ({trouble}). Open it, compare the wording, then write 'by hand' after the date: {url}")
+        elif trouble:
+            hints.append(f"not read by the script, {trouble}: {url}")
+        else:
+            page = f" {' '.join(words(text))} "
+            problems += [f"wording not found at {url}: {q}" for q in wanted if f" {' '.join(words(q))} " not in page]
+    if commands:
+        hints.append(f"{commands} proofs are commands, which this script does not run")
     return problems, hints
+
+
+def show(url, wanted):
+    """Prints the original text around some words, so a quote can be copied and not remembered."""
+    text, trouble = fetch(url)
+    if trouble:
+        raise SystemExit(f"{url}: {trouble}")
+    places = [m.start() for m in re.finditer(re.escape(wanted), text, re.I)][:8]
+    for at in places:
+        print(f"... {text[max(0, at - 200):at + len(wanted) + 200]} ...\n")
+    if not places:
+        print("These words are not on the page.")
+    return 0 if places else 1
 
 
 def check_module(name, text, problems):
     for marker in REQUIRED:
         if section(text, marker) is None:
             problems.append(f"{name}: marker course:{marker} is missing")
-    criteria = re.findall(r"^- ", section(text, "pass") or "", re.M)
+    criteria = re.findall(r"^- *(.*)$", section(text, "pass") or "", re.M)
+    if not all(c.strip() for c in criteria):
+        problems.append(f"{name}: a pass criterion is empty")
     if section(text, "pass") is not None and not 2 <= len(criteria) <= 4:
         problems.append(f"{name}: needs 2 to 4 pass criteria, has {len(criteria)}")
     sources = section(text, "sources")
@@ -215,27 +317,34 @@ def check_module(name, text, problems):
                 problems.append(f"{name}: source without the date it was checked: {line.strip()[:60]}")
 
 
-def check_links(page, folder, text, problems):
+def check_links(page, folder, text, problems, planned=()):
     text = CODE.sub("", text)
     known = {p.name.lower() for p in folder.rglob("*") if p.is_file()}
     known |= {Path(n).stem for n in known if n.endswith(".md")}
+    known |= {name.lower() for name in planned}
     for target, _ in WIKI.findall(text):
         name = target.split("#")[0].strip().split("/")[-1].lower()
         if name and name not in known:
             problems.append(f"{page.name}: link leads nowhere: [[{target}]]")
     for _, target in LINK.findall(text):
-        target = target.strip("<>").split("#")[0].replace("%20", " ")
+        target = unquote(target.strip("<>").split("#")[0])
+        if Path(target).stem in planned:
+            continue
         if target and not re.match(r"[a-z]+:", target, re.I) and not (page.parent / target).exists():
             problems.append(f"{page.name}: link leads nowhere: {target}")
 
 
 def check(folder):
     """Returns (problems, hints)."""
-    problems, hints = [], []
     try:
-        course = json.loads(read(folder / "course.json"))
-    except (OSError, ValueError) as error:
-        return [f"course.json: {error}"], []
+        return check_folder(folder)
+    except Unusable as error:
+        return [str(error)], []
+
+
+def check_folder(folder):
+    problems, hints = [], []
+    course = read_course(folder)
     for key in ("id", "title", "language"):
         if not course.get(key):
             problems.append(f"course.json: {key} is missing")
@@ -271,9 +380,9 @@ def check(folder):
 
     for page in folder.rglob("*.md"):
         text = read(page)
-        if "{{" in CODE.sub("", text):
+        if "{{" in MATH.sub("", CODE.sub("", text)):
             problems.append(f"{page.name}: placeholder {{{{...}}}} left over")
-        check_links(page, folder, text, problems)
+        check_links(page, folder, text, problems, [modules[nr] for nr in planned if nr in modules])
 
     lab = lab_path(folder, course)
     if lab and not lab.is_dir():
@@ -293,7 +402,14 @@ def check(folder):
 
 def load_registry():
     file = registry_file()
-    return json.loads(read(file)) if file.is_file() else {"active": "", "courses": []}
+    if not file.is_file():
+        return {"active": "", "courses": []}
+    try:
+        data = json.loads(read(file))
+        [(c["id"], c["path"]) for c in data["courses"]]
+        return {"active": "", **data}
+    except (Unusable, ValueError, KeyError, TypeError):
+        raise SystemExit(f"{file} is damaged. Rename it, then register your courses again.") from None
 
 
 def save_registry(data):
@@ -306,7 +422,7 @@ def save_registry(data):
 
 
 def register(folder):
-    course = json.loads(read(folder / "course.json"))
+    course = read_course(folder)
     data = load_registry()
     others = [c for c in data["courses"] if c["id"] != course["id"]]
     for old in data["courses"]:
@@ -342,12 +458,13 @@ def main(arguments):
                 print(f"NOTE   {line}")
             if problems:
                 return 1
-            print("Structure and evidence are fine.")
+            print("Structure and evidence rows are complete.")
             if command != "check":
-                unread = sum(line.startswith("open by hand") for line in hints)
-                print(f"Sources: {unread} could not be read and must be opened by hand." if unread else "Sources: every quoted wording was found.")
+                print("Sources: every quoted wording was found, or was compared by hand.")
             if command == "register":
                 register(folder)
+        case ["show", url, *wanted] if wanted:
+            return show(url, " ".join(wanted))
         case ["use", course_id]:
             use(course_id)
         case ["list"]:

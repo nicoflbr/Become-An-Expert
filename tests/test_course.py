@@ -58,13 +58,20 @@ class Check(Case):
             ("course.json", '"sql-basics"', '"SQL Basics"', "id must be"),
             ("evidence.md", "| M02 | `LEFT JOIN` keeps", "| M09 | `LEFT JOIN` keeps", "module does not exist"),
             ("evidence.md", "combining each unique combination of a row from the left-hand |", "|", "wording at each source"),
-            ("evidence.md", "| returns the total number", "| one two three four five six seven eight nine ten returns the total number", "at most 15 words"),
+            ("evidence.md", "| returns the total number", "| one two three four five six seven eight nine ten returns the total number", "3 to 15 words"),
             ("evidence.md", ", `SELECT 3 NOT IN (1, 2, NULL)`", "", "two independent proofs"),
             ("evidence.md", "[SQLite, aggregates](https://www.sqlite.org/lang_aggfunc.html) | returns", "everybody knows | returns", "needs a link"),
             ("evidence.md", "| OK | 2026-12-30 |", "| OK | 2999-01-01 |", "no valid date"),
             ("evidence.md", "| M02 |", "| X |", "M02 has 0 proven claims"),
             (page, "**Why:**", "![x](../media/gone.png)", "leads nowhere"),
             ("course.json", '"M02"', '"M05"', "built names M05"),
+            ("course.json", '["M01", "M02"]', "null", "built must be a list"),
+            ("course.json", '"sql-basics"', "7", "id must be text"),
+            ("evidence.md", "| M01 | `count(x)`", "| Modul 1 | `count(x)`", "no module number"),
+            ("evidence.md", "returns the total number of rows in the group", "returns", "3 to 15 words"),
+            ("evidence.md", "https://www.postgresql.org/docs/current/functions-comparisons.html), `SELECT 3 NOT IN (1, 2, NULL)`", "https://www.x.org/a), [y](https://x.org/b)", "two independent proofs"),
+            ("progress.md", "| | 2027-01-06 |", "| | 2027-01-06 |\n| 2026-12-30 | M08 | a | b | |", "journal names M08"),
+            (page, "<!-- course:pass -->", "<!-- course:pass -->\n- \n", "criterion is empty"),
         ):
             with self.subTest(words):
                 self.change(name, old, new)
@@ -85,15 +92,30 @@ class Check(Case):
         (self.folder / "modules" / "M02 Joins that lie.md").unlink()
         file = self.folder / "evidence.md"
         file.write_text("".join(x for x in file.read_text(encoding="utf-8").splitlines(True) if "| M02 |" not in x), encoding="utf-8")
-        self.change("progress.md", "(<modules/M02 Joins that lie.md>)", "(<curriculum.md>)")
-        self.change("curriculum.md", "(<modules/M02 Joins that lie.md>)", "(<progress.md>)")
         self.assertProblem("page is missing")
+        self.assertProblem("leads nowhere")
         self.change("course.json", '"built": ["M01", "M02"]', '"built": ["M01"], "planned": ["M02"]')
         problems, hints = course.check(self.folder)
         self.assertEqual(problems, [])
         self.assertIn("modules not written yet: M02", hints)
+        # The way the templates write it.
+        self.change("progress.md", "[M02 Joins that lie](<modules/M02 Joins that lie.md>)", "[[M02 Joins that lie]]")
+        self.assertEqual(course.check(self.folder)[0], [])
         self.change("course.json", '["M02"]', '["M01", "M02"]')
         self.assertProblem("take it out of planned")
+
+    def test_unusable_files_are_reported_not_thrown(self):
+        (self.folder / "start.md").write_bytes("Übung".encode("latin-1"))
+        self.assertProblem("start.md: is not saved as UTF-8")
+        for text in ("[]", "", "{"):
+            (self.folder / "course.json").write_text(text, encoding="utf-8")
+            self.assertProblem("course.json")
+
+    def test_whole_course_evidence_encoded_links_and_formulas(self):
+        self.change("evidence.md", "| M01 | `count(*)`", "| - | A certificate costs nothing | `price` | 0 | 2026-12-30 |\n| M01 | `count(*)`")
+        (self.folder / "Übung.md").write_text("$\\frac{{a}}{b}$", encoding="utf-8")
+        self.change("start.md", "This is a small", "[x](%C3%9Cbung.md) This is a small")
+        self.assertEqual(course.check(self.folder)[0], [])
 
     def test_wiki_links(self):
         self.change("start.md", "This is a small", "See [[curriculum#Stage 1|the plan]] and [[Nowhere]]. This is a small")
@@ -114,6 +136,9 @@ class Sources(Case):
         site.mkdir()
         (site / "good.html").write_text("<p>The <code>count(*)</code>\nfunction &amp; friends</p>" + "<p>more text here</p>" * 40, encoding="utf-8")
         (site / "Köln_(Rhein).html").write_text("<p>eine Stadt am Rhein</p>" * 40, encoding="utf-8")
+        (site / "traps.html").write_text("<p>It is unsafe to eat raw flour. In<b>effective</b> against mould. Bake at 2,5 Grad, at -18 degrees."
+                                         " Yeast<sup>[<a>1</a>]</sup> and bacteria.</p><!-- a hidden remark here -->" + "<p>more text</p>" * 40, encoding="utf-8")
+        (site / "old.html").write_bytes(("<meta charset='iso-8859-1'><p>Brötchen müssen gären</p>" * 20).encode("latin-1"))
         (site / "empty.html").write_text("<script>draw()</script>", encoding="utf-8")
         (site / "paper.pdf").write_bytes(b"%PDF")
         handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=site)
@@ -126,8 +151,8 @@ class Sources(Case):
         for page in self.folder.rglob("*.md"):
             page.unlink()
 
-    def sources(self, name, wording):
-        row = f"| M01 | claim | [x]({self.address}/{name}) | {wording} | 2026-12-30 |"
+    def sources(self, name, wording, checked="2026-12-30"):
+        row = f"| M01 | claim | [x]({self.address}/{name}) | {wording} | {checked} |"
         (self.folder / "evidence.md").write_text(row, encoding="utf-8")
         return course.check_sources(self.folder)
 
@@ -142,9 +167,37 @@ class Sources(Case):
     def test_dead_and_unreadable(self):
         self.assertIn("does not exist", self.sources("gone.html", "some wording here")[0][0])
         for name in ("empty.html", "paper.pdf"):
-            problems, hints = self.sources(name, "some wording here")
+            self.assertIn("cannot read this source", self.sources(name, "some wording here")[0][0])
+            problems, hints = self.sources(name, "some wording here", "2026-12-30 by hand")
             self.assertEqual(problems, [])
-            self.assertIn("open by hand", hints[0])
+            self.assertIn("not read by the script", hints[0])
+
+    def test_wording_means_the_same_words(self):
+        for wrong in ("safe to eat raw flour", "effective against mould", "Bake at 25 Grad", "at 18 degrees", "a hidden remark here"):
+            with self.subTest(wrong):
+                self.assertIn("wording not found", self.sources("traps.html", wrong)[0][0])
+        for right in ("unsafe to eat raw flour", "Ineffective against mould", "Bake at 2,5 Grad", "at -18 degrees", "Yeast and bacteria"):
+            with self.subTest(right):
+                self.assertEqual(self.sources("traps.html", right), ([], []))
+        self.assertEqual(self.sources("old.html", "Bro\u0308tchen müssen gären"), ([], []))
+        self.assertEqual(course.words("発酵する"), list("発酵する"))
+
+    def test_a_site_that_does_not_exist(self):
+        real = course.fetch
+        with mock.patch.object(course, "fetch", lambda url: ("", "no such site") if "invented" in url else real(url)):
+            self.sources("good.html", "function & friends more")
+            row = "\n| M01 | claim | [y](https://invented.example/x) | some wording here | 2026-12-30 by hand |"
+            with open(self.folder / "evidence.md", "a", encoding="utf-8") as file:
+                file.write(row)
+            self.assertIn("source does not exist: https://invented.example/x", course.check_sources(self.folder)[0])
+        lookup = course.urllib.error.URLError(course.socket.gaierror())
+        with mock.patch.object(course.urllib.request, "urlopen", side_effect=lookup):
+            self.assertEqual(course.fetch("https://invented.example/x"), ("", "no such site"))
+        self.assertIn("could not be opened", course.fetch("http://[bad/")[1])
+
+    def test_a_page_that_never_ends(self):
+        with mock.patch.object(course, "PAGE_SECONDS", -1):
+            self.assertEqual(course.fetch(f"{self.address}/good.html")[1], "took too long")
 
 
 class Registry(Case):
@@ -157,6 +210,22 @@ class Registry(Case):
 
     def data(self):
         return json.loads(course.registry_file().read_text(encoding="utf-8"))
+
+    def test_command_refuses_a_failing_course(self):
+        self.enterContext(mock.patch.object(sys.stdout, "reconfigure", create=True))
+        with mock.patch.object(course, "check_sources", return_value=(["wording not found"], [])):
+            self.assertEqual(course.main(["register", str(self.folder)]), 1)
+        self.assertFalse(course.registry_file().exists())
+        with mock.patch.object(course, "check_sources", return_value=([], [])):
+            self.assertEqual(course.main(["register", str(self.folder)]), 0)
+        self.assertEqual(self.data()["active"], "sql-basics")
+
+    def test_damaged_list_of_courses(self):
+        course.registry_file().parent.mkdir()
+        for text in ("", "[]", '{"courses": [1]}'):
+            course.registry_file().write_text(text, encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "damaged"):
+                course.load_registry()
 
     def test_register_twice_and_switch(self):
         course.register(self.folder)

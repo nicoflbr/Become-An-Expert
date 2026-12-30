@@ -62,13 +62,16 @@ const START = new Date(2026, 11, 28, 22, 54, 20).getTime()
 
 /** Stands for the engine: home folder, files, clock and the panel seat. */
 function engine(on: On, files: Record<string, string>, history: string[] = []) {
-  const seen = { opened: 0, reads: 0 }
+  const seen = { opened: 0, reads: 0, isClosed: false }
   const clock = mock.clock(on, { now: NOW })
   on('command.register', () => ({ value: { command: 'course' } }))
   on('ui.open', () => {
     seen.opened++
     return { value: { isPlaced: true } }
   })
+  on('ui.panes', () => ({
+    value: seen.opened === 0 || seen.isClosed ? [] : [{ id: 'become-an-expert', title: 'x', isShown: true, isFocused: false, isPlaced: true }],
+  }))
   on('session.messages', () => ({ value: history.map(text => ({ role: 'user' as const, text, toolUses: [] })) }))
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('skill.prompt', (_, e) => ({ text: e.text }))
@@ -97,7 +100,7 @@ test('the learn skill opens the panel, which follows the files on every surface'
   await $.session.start({ cwd: '/c', surface: 'desktop', isInteractive: true })
   await $.skill.prompt({ skill: 'pdf', text: 'x', frontmatter: {} })
   await clock.advance(20_000)
-  expect(seen).toEqual({ opened: 0, reads: 0 })
+  expect(seen).toEqual({ opened: 0, reads: 0, isClosed: false })
   await $.skill.prompt(LEARN)
   await clock.advance(1)
   expect(seen.opened).toBe(1)
@@ -156,6 +159,22 @@ test('the export button appears with the first passed module and reports the res
   await ui.press({ key: 'export' })
   expect(await ui.find({ type: 'Text', text: /did not work/ })).toBeDefined()
   await ui.unmount()
+})
+
+test('a closed panel reads nothing until it is opened again', async ($, on) => {
+  const { clock, seen } = engine(on, course())
+  await $.skill.prompt(LEARN)
+  await clock.advance(5000)
+  seen.isClosed = true
+  await clock.advance(5000)
+  const before = seen.reads
+  await clock.advance(60_000)
+  expect(seen.reads).toBe(before)
+  seen.isClosed = false
+  await $.skill.prompt(LEARN)
+  await clock.advance(5000)
+  expect(seen.opened).toBe(2)
+  expect(seen.reads).toBeGreaterThan(before)
 })
 
 test('a resumed learning session opens the panel', async ($, on) => {

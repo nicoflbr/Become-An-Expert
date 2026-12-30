@@ -8,7 +8,7 @@ Every claim this course teaches, with its proof. `!` marks a risky claim, it nee
 | M01 | `count(x)` counts only existing values | [SQLite, aggregates](https://www.sqlite.org/lang_aggfunc.html) | number of times that X is not NULL in a group | 2026-12-30 |
 | M01 | `count(*)` counts all rows | [SQLite, aggregates](https://www.sqlite.org/lang_aggfunc.html) | returns the total number of rows in the group | 2026-12-30 |
 | M01 | A row whose condition is NULL is dropped by `WHERE` | [SQLite, SELECT](https://www.sqlite.org/lang_select.html) | if the WHERE clause evaluates to either false or NULL | 2026-12-30 |
-| M01 | ! `NOT IN` gives NULL, not true, if the list holds a NULL and no match | [SQLite, expressions](https://www.sqlite.org/lang_expr.html), `SELECT 3 NOT IN (1, 2, NULL)` | The result of an IN or NOT IN operator is determined by the following matrix<br>NULL | 2026-12-30 |
+| M01 | ! `NOT IN` gives NULL, not true, if the list holds a NULL and no match | [PostgreSQL, NOT IN](https://www.postgresql.org/docs/current/functions-comparisons.html), `SELECT 3 NOT IN (1, 2, NULL)` | the result of the NOT IN construct will be null, not true<br>NULL | 2026-12-30 |
 | M01 | `x = NULL` is never true, not even for `x` NULL | `SELECT NULL = NULL` | NULL | 2026-12-30 |
 | M01 | The solutions return the right rows | `LAB_SOLUTION=1 python -m unittest test_m01` | OK | 2026-12-30 |
 | M02 | `LEFT JOIN` keeps left rows without a match | [SQLite, SELECT](https://www.sqlite.org/lang_select.html) | an extra row is added to the output for each row in the original left-hand | 2026-12-30 |

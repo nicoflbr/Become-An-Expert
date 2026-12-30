@@ -7,6 +7,12 @@
 - Learning record: export passed modules and what you showed there as a PDF, from the panel or by asking
 - The level check adapts to the answers and decides how much room each area gets
 - Large courses can start once their first stage is complete, later modules stay marked as planned
+- The source check compares word by word: "unsafe" no longer counts as "safe", nor 2,5 as 25. It reads footnotes and older encodings correctly, and refuses sites that do not exist
+- A source the script cannot read must be compared by hand and marked, otherwise the course is not registered
+- New: `course.py show` prints the original text around some words, to quote from
+- Rules for labs away from the computer, and the tutor checks the course after each change
+- The browser for pictures and videos starts without updates, sync and address lookups, and a missing file is an error
+- The panel stops reading files once it is closed
 - Fixed: links with brackets or umlauts were reported as dead, module names with a comma were cut off in the panel, the media script was not found from its guide
 
 ## 0.2.0

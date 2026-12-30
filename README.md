@@ -44,13 +44,13 @@ And what a good tutor does anyway: small hints instead of solutions, reviews aft
 
 You need [Claude Code](https://code.claude.com/docs/en/overview). Python 3.11 or newer is recommended for the structure check.
 
-**1. Install.** In a terminal session of Claude Code:
+**1. Install.** In a terminal session of Claude Code (2.1.275 or later):
 
 ```
 /plugin install become-an-expert --marketplace nicoflbr/Become-An-Expert
 ```
 
-In the desktop app: **+** next to the prompt box, **Plugins**, **Add marketplace**, enter `nicoflbr/Become-An-Expert`, then add the plugin.
+The desktop app on the same computer uses it too, in new local sessions. To manage it there, click **+** next to the prompt box and open the plugin browser.
 
 **2. Build a course.** Say what you want to be able to do:
 
@@ -106,7 +106,7 @@ A learner cannot tell a wrong fact from a right one, so truth comes before every
 |---|---|
 | Writing | first the proof, then the sentence: official documentation, standards, laws and studies before blogs |
 | Risky claims | health, law, money, safety and disputed points need two independent proofs |
-| Checking | a script opens the sources and looks for the quoted wording. Invented links and quotes are caught. What it cannot read, Claude has to open itself |
+| Checking | a script opens the sources and looks for the quoted wording. A dead link or a wording that is not there stops the course. What it cannot read, Claude has to open itself and mark as read by hand |
 | Reviewing | a sceptical pass through every page, picture, video and solution |
 | Learning | the tutor looks things up before stating them, says "I don't know for certain", and corrects the course openly |
 
@@ -116,7 +116,7 @@ You can check it yourself: here is the [evidence file of the example](examples/s
 
 <img src="examples/sql-basics/media/m01-filter.png" alt="A picture from the example course: a filter has three answers, and only one of them keeps the row" width="620">
 
-The example course also has a [narrated video](examples/sql-basics/media/m01-story.mp4) of 56 seconds. Everything is made locally from a page Claude writes, nothing is uploaded.
+The example course also has a [narrated video](examples/sql-basics/media/m01-story.mp4) of 56 seconds. Everything is made on your computer from a page Claude writes. The scripts upload nothing, and the browser they start in the background cannot look up other addresses.
 
 | You have | You get |
 |---|---|
@@ -150,7 +150,7 @@ It is useful for a conversation with your manager, an application or your own ov
 
 **Can I have several courses?** Yes. The last one you built is active. Name another one when you start a session, and the tutor switches.
 
-**Can a course contain mistakes?** Yes. Claude can be wrong even with sources. The evidence file, the script and the review lower the risk but do not remove it: a script finds an invented quote, not a misunderstood one. For health, law, money and electricity, ask a professional.
+**Can a course contain mistakes?** Yes. Claude can be wrong even with sources. The evidence file, the script and the review lower the risk but do not remove it: a script finds an invented quote, but not a misunderstood one, and not a sentence that is missing from the evidence file. For health, law, money and electricity, ask a professional.
 
 **Does it adapt to how I learn?** Yes. You say whether you like to try, see an example or read first, which material you prefer and how long a session should be. After two modules the tutor asks what helped and adapts. It does not sort you into a "learning type": [a review of the research](https://digitalcommons.usf.edu/psy_facpub/1765/) found no adequate evidence that this helps. Practice and recall stay for everyone.
 
@@ -162,7 +162,7 @@ It is useful for a conversation with your manager, an application or your own ov
 
 ## Privacy
 
-The plugin sends nothing anywhere itself: no account, no telemetry. The source check opens the web pages your course cites. The panel reads your list of courses, the course description and the progress file, only while it is in use. What you type and what Claude reads goes to Claude as in any other session, and research uses the web. Keep passwords and confidential work data out of your courses.
+The plugin has no account and no telemetry. The source check opens the web pages your course cites. Pictures and videos are made by your own Edge, Chrome or Chromium, started with updates, sync and address lookups switched off. In our test Edge still opened one connection of its own. The panel reads your list of courses, the course description and the progress file, only while it is open. When a session starts, it also looks through that session's messages for the tutor's opening sentence, to reopen after a restart. The plugin sends none of this anywhere. What you type and what Claude reads goes to Claude as in any other session, and research uses the web. Keep passwords and confidential work data out of your courses.
 
 ## Development
 

@@ -21,7 +21,7 @@ Nothing worthwhile? Say so and leave it out. That is a good answer.
 
 ## Write it down
 
-In the curriculum, a table: offer with link, provider, what it proves, fits after module, duration, cost, valid until or renewal, checked on. Prices, exam versions and end dates change quickly: read them on the provider's own page, never in a blog, and write "not stated" if the page does not say it. Tick boxes go under "Optional credentials" in the progress file, exam dates and expiring offers under "Deadlines".
+In the curriculum, a table: offer with link, provider, what it proves, fits after module, duration, cost, valid until or renewal, checked on. Prices, exam versions and end dates change quickly: read them on the provider's own page, never in a blog, and write "not stated" if the page does not say it. Each fact gets a row in `evidence.md` with `-` in the first column. Tick boxes go under "Optional credentials" in the progress file, exam dates and expiring offers under "Deadlines".
 
 A paid exam comes with its full price, retake rules and a plain opinion: worth it for this goal, or not.
 

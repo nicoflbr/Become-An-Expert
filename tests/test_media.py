@@ -48,12 +48,15 @@ class Media(unittest.TestCase):
         self.assertFalse((self.folder / "a.wav").exists())
 
     def test_story_needs_scenes_and_language(self):
-        for page in ("<html lang='en'></html>", STORY.replace(' lang="en"', "")):
+        for page in ("<html lang='en'></html>", STORY.replace(' lang="en"', ""), STORY.replace("Three.", " ")):
             with self.assertRaises(SystemExit):
                 media.video(self.write("s.html", page), self.folder / "s.mp4")
 
     @unittest.skipUnless(media.find_browser(), "no browser")
     def test_picture_and_its_faults(self):
+        with self.assertRaisesRegex(SystemExit, "File not found"):
+            media.picture(self.folder / "gone.html", self.folder / "new" / "gone.png")
+        self.assertFalse((self.folder / "new" / "gone.png").exists())
         good = self.write("good.html", "<p>fine</p>")
         code, _ = self.run_quiet(media.picture, good, self.folder / "good.png")
         self.assertEqual(code, 0)

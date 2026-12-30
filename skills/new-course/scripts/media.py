@@ -8,7 +8,7 @@
 Standard library only. It drives an installed Edge, Chrome or Chromium without a
 window, the voice of the operating system, and ffmpeg if there is one. Without
 ffmpeg, `video` writes a page that plays in any browser instead of an .mp4.
-Nothing is downloaded or sent anywhere.
+It uploads nothing. The browser it starts cannot look up other addresses.
 """
 
 import base64
@@ -141,6 +141,9 @@ class Browser:
         extra = ["--no-sandbox"] if os.environ.get("CI") and sys.platform == "linux" else []
         self.process = subprocess.Popen(
             [program, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--mute-audio",
+             # Only the page on this computer: no updates, no sync, no other address.
+             "--disable-background-networking", "--disable-component-update", "--disable-sync", "--disable-default-apps",
+             "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1",
              "--remote-debugging-port=0", f"--user-data-dir={self.profile}", *extra, "about:blank"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
@@ -219,7 +222,11 @@ class Browser:
         return result["result"].get("value")
 
     def open(self, file):
-        self.call("Page.navigate", url=Path(file).resolve().as_uri())
+        if not Path(file).is_file():
+            raise SystemExit(f"File not found: {file}")
+        trouble = self.call("Page.navigate", url=Path(file).resolve().as_uri()).get("errorText")
+        if trouble:
+            raise SystemExit(f"{file} could not be opened: {trouble}")
         self.run("new Promise(done => { const wait = () => document.readyState === 'complete' && location.href !== 'about:blank' ? document.fonts.ready.then(() => done(true)) : setTimeout(wait, 20); wait() })")
 
     def picture(self, kind="png"):
@@ -266,7 +273,12 @@ FAULTS = """(() => {
 # ---------------------------------------------------------------- commands
 
 
+def folder_for(target):
+    Path(target).resolve().parent.mkdir(parents=True, exist_ok=True)
+
+
 def picture(source, target):
+    folder_for(target)
     with Browser(1600, 900) as browser:
         browser.open(source)
         faults = browser.run(FAULTS)
@@ -334,10 +346,13 @@ def sentences(text):
 
 def video(source, target):
     source, target = Path(source), Path(target)
+    folder_for(target)
     page = source.read_text(encoding="utf-8")
     said = [sentences(m[1]) for m in re.findall(r"<section\b[^>]*?\bdata-say=([\"'])(.*?)\1", page, re.S)]
     if not said:
         raise SystemExit('The story needs scenes: <section data-say="What is said.">')
+    if not all(said):
+        raise SystemExit('A scene has nothing to say: fill its data-say.')
     found = re.search(r"<html[^>]*\blang=[\"']([\w-]+)", page)
     if not found:
         raise SystemExit('The story needs its language: <html lang="en">')
@@ -424,6 +439,7 @@ def sheet(browser, plan, target):
 
 
 def speech(source, target, language):
+    folder_for(target)
     lines = sentences(Path(source).read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory(prefix="course-voice-") as temporary:
         folder = Path(temporary)

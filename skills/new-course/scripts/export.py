@@ -84,7 +84,7 @@ def criteria(page):
 
 def collect(folder):
     """What the record shows. Gaps and notes are never read into it."""
-    info = json.loads(c.read(folder / "course.json"))
+    info = c.read_course(folder)
     progress = c.read(folder / info.get("progress", "progress.md"))
     checked, ticks = {}, []
     for raw in progress.splitlines():
@@ -163,7 +163,10 @@ def main(arguments):
     if len(rest) > 1 or any(a.startswith("-") for a in rest):
         print(__doc__)
         return 2
-    file = export(Path(rest[0]).expanduser().resolve() if rest else active_folder())
+    try:
+        file = export(Path(rest[0]).expanduser().resolve() if rest else active_folder())
+    except c.Unusable as error:
+        raise SystemExit(str(error)) from None
     print(f"Written: {file}")
     if wants_open:
         show_file(file)
