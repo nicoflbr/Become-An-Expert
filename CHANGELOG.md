@@ -10,6 +10,8 @@
 - An existing course can grow: new modules get the next number, your progress stays untouched
 - Multiple choice questions say whether one or several answers are right
 - New: `course.py menu` lists what can be learned now in every course
+- Example course on SQL corrected after its second check: the rule for `ON` and `WHERE` is more precise, `sum(DISTINCT ...)` no longer passes the test, new evidence rows
+- README: the picture on proof shows both checks, the script and the fresh reader
 
 ## 0.4.0
 

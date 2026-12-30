@@ -110,11 +110,11 @@ A learner cannot tell a wrong fact from a right one, so truth comes before every
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/proof-dark.png">
-  <img src="docs/images/proof-light.png" alt="The course says that a row whose condition is NULL is dropped by WHERE. The evidence file quotes the SQLite documentation. If the script finds the wording on the page, the claim may stay. If not, or if the link is dead, the course is not released">
+  <img src="docs/images/proof-light.png" alt="The course says that a row whose condition is NULL is dropped by WHERE. The evidence file quotes the SQLite documentation. A script checks whether the wording is on the page, then a fresh reader checks whether it really proves the claim. If one of them says no, the claim is corrected or removed">
 </picture>
 
 - **Risky claims** about health, law, money or safety need two independent proofs.
-- **A second check** by a fresh agent that did not write the course: does the source really say this, and which sentence has no proof?
+- **A second check** by a fresh agent that did not write the course: does the source really say this, and which sentence has no proof? In two real courses with 35 modules the script found nothing left to fix, the fresh readers still reported 99 points, from imprecise wording to missing proof. The corrections were read once more, which brought up 28 more.
 - **What the script cannot read**, Claude has to open itself and mark as read by hand.
 - **Videos and podcasts** give ideas. What they claim is proven elsewhere, and nothing is downloaded from YouTube.
 - **While you learn**, the tutor looks things up before stating them, says "I don't know for certain", and corrects the course openly.

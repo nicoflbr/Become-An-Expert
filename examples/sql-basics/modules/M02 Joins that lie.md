@@ -28,8 +28,8 @@ python -m unittest test_m02
 <!-- course:reveal -->
 ## Cheat sheet, only after the exercise
 
-- `LEFT JOIN` keeps every row on the left. A condition on the right table belongs in `ON`: in `WHERE` it removes the added NULL rows again.
-- A join to a table with several matches repeats the left row. Aggregate first, or do not join what you do not need.
+- `LEFT JOIN` keeps every row on the left. To keep rows without a match, put a condition like `o.paid = 1` in `ON`: in `WHERE` it removes the added NULL rows again. `WHERE o.id IS NULL` does the opposite and keeps only them.
+- A join to a table with several matches repeats the left row. Aggregate first, or do not join what you do not need. `sum(DISTINCT amount)` is no repair: it also drops different orders with the same amount.
 
 <!-- course:pass -->
 ## Passed when
@@ -42,3 +42,4 @@ python -m unittest test_m02
 ## Sources
 
 - [SQLite: SELECT, joins and WHERE](https://www.sqlite.org/lang_select.html) (checked 2026-12-30)
+- [SQLite: aggregate functions, DISTINCT](https://www.sqlite.org/lang_aggfunc.html) (checked 2026-12-30)
