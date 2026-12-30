@@ -66,6 +66,8 @@ Claude asks about your goal, the language and how you like to learn, finds out w
 /become-an-expert:learn
 ```
 
+Just send it. You get a choice of what is due, what comes next and your other courses. If you already know what you want, add it: `/become-an-expert:learn M03`.
+
 > [!NOTE]
 > Building a course is thorough on purpose and uses a noticeable part of your Claude usage. Learning sessions need far less.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `/become-an-expert:learn` without a module shows a choice to click: what is due, what comes next, other courses, any other module. Nobody has to know the name of a module
+- New: `course.py menu` lists what can be learned now in every course
+
 ## 0.4.0
 
 - Skills for LinkedIn or a CV, optional: a course can name the skills it shows. Once all modules of a skill are passed and kept over a month of reviews, the tutor suggests it once, with a short text to copy. You add it yourself, the plugin never touches your profile

@@ -300,6 +300,37 @@ class Registry(Case):
             course.use("nothing")
 
 
+class Menu(Case):
+    def setUp(self):
+        super().setUp()
+        file = mock.patch.object(course, "registry_file", lambda: self.root / "home" / "courses.json")
+        file.start()
+        self.addCleanup(file.stop)
+
+    def lines(self, day="2027-01-06"):
+        return list(course.menu(course.iso_date(day)))
+
+    def test_shows_what_is_due_and_next(self):
+        course.save_registry({"active": "sql-basics", "courses": [{"id": "sql-basics", "path": self.folder.as_posix()}]})
+        lines = self.lines()
+        self.assertEqual(lines[0], "* sql-basics: SQL without surprises, 1 of 2 passed")
+        self.assertIn("M01 Missing values", lines[1])
+        self.assertIn("next: M02 Joins that lie", lines[2])
+        self.assertEqual(lines[4:], ["    [x] M01 Missing values", "    [ ] M02 Joins that lie"])
+        self.assertTrue(lines[3].strip().startswith("Stage 1"), lines[3])
+        self.assertIn("nothing", self.lines("2027-01-05")[1])
+
+    def test_active_course_first_and_a_broken_one_does_not_hide_the_rest(self):
+        course.save_registry({"active": "sql-basics", "courses": [
+            {"id": "gone", "path": (self.root / "gone").as_posix()}, {"id": "sql-basics", "path": self.folder.as_posix()}]})
+        lines = self.lines()
+        self.assertTrue(lines[0].startswith("* sql-basics"))
+        self.assertIn("gone: cannot be read", lines[-1])
+
+    def test_no_course(self):
+        self.assertEqual(self.lines(), [])
+
+
 class Lab(unittest.TestCase):
     def run_lab(self, **extra):
         return subprocess.run(

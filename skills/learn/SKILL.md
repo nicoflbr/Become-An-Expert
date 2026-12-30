@@ -1,7 +1,7 @@
 ---
 name: learn
 description: Tutors the learner through a course built with new-course. Starts or continues a session, asks due reviews, sets exercises, checks work, awards passed modules and keeps the journal. Use when someone says "learn", "continue my course", "quiz me", "review M03", "weiterlernen", "Lern-Session", "frag mich ab", or names a module of their course. Not when the project has its own skill for the course in question.
-argument-hint: "[module or course]"
+argument-hint: "[optional: module or course, empty shows a choice]"
 ---
 
 # Run a learning session
@@ -12,9 +12,12 @@ The aim is an expert, not a finished list. The learner does the thinking and the
 
 ## Start
 
-1. Find the course: `~/.become-an-expert/courses.json`, entry `active`, or the one the learner names (then run `python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" use <id>`). None there? Offer the skill `new-course`.
+1. Find the course. Run `python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" menu`: it lists every course with what is due, what comes next and all modules, the active one marked `*`. None there? Offer the skill `new-course`.
+   - **The learner named something:** take the course or module that fits, also when the words are only close. Two fit? Offer both.
+   - **Nothing named:** let them choose, nobody has to know what a module is called. Use a question with clickable answers if this app has one (in Claude Code `AskUserQuestion`), else a short numbered list. One choice only, at most four answers, each with the course, the module and its name: first what is due or next in the active course, marked as recommended, then the same for other courses, last "Another module". That answer leads to a second question: the stage first if there are more than four modules, then the module. More courses than fit? Ask for the course first. Only one sensible answer? Skip the question and begin.
+   - Another course than the active one? Run the same script with `use <id>`.
 2. Read `course.json` and the progress file. The curriculum only when order or reasons matter.
-3. Decide what is on: the learner's wish, else a review that is due today or earlier (the newest journal row per module counts), else the next module.
+3. Decide what is on: the learner's wish or choice, else a review that is due today or earlier (the newest journal row per module counts), else the next module.
 4. Read that module page and its lab folder. Never open files that may hold secrets (`.env`, keys, state and credential files).
 5. Is the module in `planned`? Then write its page, evidence and lab first, as the skill `new-course` describes in steps 4 and 5, and take it out of the list. Tell the learner that this takes a while. Is its lab not in `built`, or a source older than about six months in a fast-moving field? Build it or re-check it first, by the rules in `../new-course/references/quality.md`.
 6. Say in a few lines what is on and why, name a deadline that is close, and ask the first question.

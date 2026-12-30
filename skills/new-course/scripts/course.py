@@ -7,6 +7,7 @@
     python course.py register <course folder>
     python course.py use <id>
     python course.py list
+    python course.py menu                       what can be learned now, in every registered course
 
 `register` runs both checks first and refuses a course that fails.
 Standard library only. The only file it writes is ~/.become-an-expert/courses.json.
@@ -469,6 +470,36 @@ def save_registry(data):
     os.replace(temporary, file)
 
 
+def menu(today=None):
+    """Lines for every registered course: what is due, what comes next, all modules."""
+    today = today or date.today()
+    data = load_registry()
+    for entry in sorted(data["courses"], key=lambda c: c["id"] != data["active"]):
+        folder = Path(entry["path"])
+        try:
+            course = read_course(folder)
+            text = read(folder / course.get("progress", "progress.md"))
+        except Unusable as error:
+            yield f"{entry['id']}: cannot be read, {error}"
+            continue
+        modules, passed, shown = {}, set(), []
+        for raw in text.splitlines():
+            if found := MODULE.match(plain(raw)):
+                modules[found[1]] = f"{found[1]} {found[2]}"
+                if plain(raw)[3] in "xX":
+                    passed.add(found[1])
+                shown.append(f"    [{'x' if found[1] in passed else ' '}] {modules[found[1]]}")
+            elif stage := re.fullmatch(r"\*\*([^*]+)\*\*", raw.strip()):
+                shown.append(f"    {stage[1]}")
+        review = {nr: again for nr, _, again in journal(text)}  # the newest row counts
+        lead = re.search(r"^\*\*[^*]+:\*\*.*?(M\d+)", text, re.M)
+        due = [modules.get(nr, nr) for nr, again in review.items() if again and again <= today]
+        yield f"{'*' if entry['id'] == data['active'] else ' '} {entry['id']}: {course.get('title', entry['id'])}, {len(passed)} of {len(modules)} passed"
+        yield f"    due today: {'; '.join(due) or 'nothing'}"
+        yield f"    next: {modules.get(lead[1], lead[1]) if lead else 'nothing'}"
+        yield from shown
+
+
 def register(folder):
     course = read_course(folder)
     data = load_registry()
@@ -529,6 +560,8 @@ def main(arguments):
             data = load_registry()
             for course in data["courses"]:
                 print(f"{'*' if course['id'] == data['active'] else ' '} {course['id']}  {course['path']}")
+        case ["menu"]:
+            print("\n".join(menu()) or "No course is registered yet.")
         case _:
             print(__doc__)
             return 2
