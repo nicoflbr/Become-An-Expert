@@ -14,6 +14,7 @@ const EMPTY: Snapshot = { text: '', title: '', language: '', levels: [], today: 
 const snapshot = atom({ plugin: 'become-an-expert', key: 'snapshot' } as const, EMPTY, { shape: 'snapshot-1' })
 const details = atom({ plugin: 'become-an-expert', key: 'details' } as const, false)
 const minutes = atom({ plugin: 'become-an-expert', key: 'minutes' } as const, 0)
+const exported = atom({ plugin: 'become-an-expert', key: 'exported' } as const, '' as '' | 'running' | 'done' | 'failed')
 const open = atom({ plugin: 'become-an-expert', key: 'open' } as const, false)
 
 type Registry = { active?: string; courses?: { id: string; path: string }[] }
@@ -78,6 +79,23 @@ async function show($: EngineInterface) {
   await $.ui.open({ id: PANE, title: 'Become an Expert' })
 }
 
+/** Writes the learning record of the active course and opens it. */
+async function exportRecord($: EngineInterface) {
+  if ((await read($, exported)) === 'running') return
+  await update($, exported, () => 'running' as const)
+  const script = `${$.plugin.root}/skills/new-course/scripts/export.py`
+  // The command is called differently from system to system, and may be missing.
+  for (const python of ['python3', 'python', 'py']) {
+    try {
+      const { exitCode } = await $.process.run([python, script, '--open'], { timeoutMs: 60_000 })
+      if (exitCode === 0) return await update($, exported, () => 'done' as const)
+    } catch {
+      // Not installed under this name: try the next one.
+    }
+  }
+  await update($, exported, () => 'failed' as const)
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'course', description: 'Show your course progress beside the chat' })
@@ -111,6 +129,7 @@ export const register: Register = on => {
     const s = await read($, snapshot)
     const all = await read($, details)
     const elapsed = await read($, minutes)
+    const saved = await read($, exported)
     const w = wordsFor(s.language)
     const p = parse(s.text, s.today, s.levels)
     const height = e.surface === 'terminal' ? 1 : 0.3
@@ -197,8 +216,14 @@ export const register: Register = on => {
 
         {all && <Text dimColor size="footnote">{w.legend}</Text>}
 
-        <Box>
+        <Box flexDirection="column" gap="xs">
           <Button key="details" plain dimColor label={all ? w.less : w.more} onPress={() => update($, details, v => !v)} />
+          {p.stages.some(stage => stage.modules.some(m => m.status === 'passed')) && (
+            <Button key="export" plain dimColor label={saved === 'running' ? w.running : w.export} onPress={() => exportRecord($)} />
+          )}
+          {(saved === 'done' || saved === 'failed') && (
+            <Text size="footnote" dimColor={saved === 'done'} color={saved === 'failed' ? 'warning' : undefined}>{w[saved]}</Text>
+          )}
         </Box>
 
         {s.problem === 'unreadable' && <Text color="warning">{w.unreadable}</Text>}

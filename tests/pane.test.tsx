@@ -131,6 +131,33 @@ test('the learn skill opens the panel, which follows the files on every surface'
   await later.unmount()
 })
 
+test('the export button appears with the first passed module and reports the result', async ($, on) => {
+  const files = course()
+  const { clock } = engine(on, files)
+  const ran: string[][] = []
+  let works = true
+  on('process.run', (_, e) => {
+    ran.push([...e.argv])
+    // The first name is not installed, as on many Windows computers.
+    if (e.argv[0] === 'python3') throw new Error('not found')
+    return { value: { exitCode: works ? 0 : 1, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+  })
+  await $.skill.prompt(LEARN)
+  await clock.advance(1)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Button', key: 'export' })).toBeUndefined()
+  files['/c/sql/progress.md'] = TEXT.replace('- [ ] [M01', '- [x] [M01')
+  await clock.advance(5000)
+  await ui.press({ key: 'export' })
+  expect(await ui.find({ type: 'Text', text: /Saved in the course folder/ })).toBeDefined()
+  expect(ran.map(a => a[0])).toEqual(['python3', 'python'])
+  expect(ran[1]!.slice(2)).toEqual(['--open'])
+  works = false
+  await ui.press({ key: 'export' })
+  expect(await ui.find({ type: 'Text', text: /did not work/ })).toBeDefined()
+  await ui.unmount()
+})
+
 test('a resumed learning session opens the panel', async ($, on) => {
   const { clock, seen } = engine(on, course(), [LEARN.text])
   await $.session.start({ cwd: '/c', surface: 'desktop', isInteractive: true })

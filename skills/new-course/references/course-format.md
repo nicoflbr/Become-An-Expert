@@ -10,6 +10,7 @@
   modules/M01 <Name>.md
   media/             pictures, videos, speech; what they were made from in media/source/
   practice/          review cases, optional
+  exports/           learning records, made by the script
 <lab>/               outside any synced folder
   01-<name>/         starter files, tests, solution/
 ```
@@ -24,6 +25,7 @@ File names may be translated, except `course.json`. The panel and the script rea
   "id": "sql-basics",
   "title": "SQL basics",
   "language": "en",
+  "goal": "Write queries whose numbers can be defended",
   "progress": "progress.md",
   "modules": "modules",
   "lab": "C:/Lab/sql-basics",
@@ -33,7 +35,7 @@ File names may be translated, except `course.json`. The panel and the script rea
 }
 ```
 
-`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, and are never taught before they are written.
+`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `goal` is one sentence and appears on the learning record. Only if the learner wants it, `learner` holds a name and `works` a list of own work for that record. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, and are never taught before they are written.
 
 ## Progress file
 

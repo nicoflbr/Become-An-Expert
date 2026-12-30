@@ -16,6 +16,8 @@ declare module 'claude-code' {
       details: boolean
       minutes: number
       open: boolean
+      /** What the export button last did. */
+      exported: '' | 'running' | 'done' | 'failed'
     }
   }
 }

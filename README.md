@@ -16,6 +16,7 @@ A plugin for Claude Code that researches and builds a hands-on course on any top
   <a href="#is-it-true">Is it true?</a> ·
   <a href="#pictures-videos-and-sound">Media</a> ·
   <a href="#the-panel">The panel</a> ·
+  <a href="#the-learning-record">Learning record</a> ·
   <a href="#faq">FAQ</a> ·
   <a href="#privacy">Privacy</a>
 </p>
@@ -138,6 +139,12 @@ The voice has been tried on Windows so far, macOS and Linux still need a test.
 It shows the time of this session, your level, the next module, due reviews and all stages. Levels are named after your field and grow with sessions and passed modules. Labels are in English or German, the course itself can be in any language.
 
 <sub>Pictures are drawn from the panel's own code with example data. Fonts and colours follow your app, and the chat text is an example.</sub>
+
+## The learning record
+
+**Export what I can do** in the panel writes a PDF of what you have shown so far, at any point of the course: each passed module with the criteria you met without help. Gaps, notes and points stay out, your name appears only if you want it.
+
+It is useful for a conversation with your manager, an application or your own overview. It is not a recognised certificate, and it says so.
 
 ## FAQ
 

@@ -3,6 +3,7 @@
   "id": "sql-basics",
   "title": "SQL without surprises",
   "language": "en",
+  "goal": "Write queries whose numbers you can defend",
   "progress": "progress.md",
   "modules": "modules",
   "lab": "lab",
