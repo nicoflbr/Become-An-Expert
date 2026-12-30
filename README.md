@@ -98,6 +98,8 @@ Look at the [example course](examples/sql-basics/start.md): two modules on SQL w
 
 Want something to show for it? Where they exist, the outline names certificates and free courses that fit the topic, what they really prove, and how to add them to LinkedIn. They are always optional.
 
+The tutor can also suggest skills for your LinkedIn profile or CV, with a short text to copy. A skill comes up only once you have passed all of its modules and still knew them after a month of reviews. You add it yourself, the plugin never touches your profile.
+
 ## Is it true?
 
 A learner cannot tell a wrong fact from a right one, so truth comes before everything else here.

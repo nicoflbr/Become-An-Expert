@@ -39,7 +39,7 @@ Read `references/quality.md` first, it sets the rules for facts. Then find out:
 - What do practitioners in this field really do, and what separates an expert from someone competent? Use job profiles, exam objectives, standards, professional bodies, established textbooks and course outlines.
 - Which misconceptions and mistakes are typical? They become exercises.
 - What is current? Versions, prices, laws and recommendations change.
-- Which certificates or free courses fit, for those who want proof? Read `references/credentials.md`.
+- Which certificates or free courses fit, for those who want proof, and which skills will the course show? Read `references/credentials.md`.
 
 If a research skill or subagents are available and permitted, use them for breadth. Verify the claims you keep yourself.
 

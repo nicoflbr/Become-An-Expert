@@ -91,9 +91,8 @@ def collect(folder):
         found = c.MODULE.match(c.plain(raw))
         if found:
             ticks.append((found[1], f"{found[1]} {found[2]}", c.plain(raw)[3] in "xX"))
-        cells = [c.plain(x) for x in re.split(r"(?<!\\)\|", raw)[1:-1]]
-        if len(cells) == 5 and re.match(r"M\d+", cells[1]) and (day := c.iso_date(cells[0])):
-            checked.setdefault(re.match(r"M\d+", cells[1])[0], []).append(day)
+    for nr, day, _ in c.journal(progress):
+        checked.setdefault(nr, []).append(day)
     pages = {p.stem.split(" ")[0]: p for p in (folder / info.get("modules", "modules")).glob("M*.md")}
     passed = [
         {"name": name, "last": max(checked.get(nr, []), default=None), "criteria": criteria(pages[nr]) if nr in pages else []}

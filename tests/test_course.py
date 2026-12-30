@@ -127,6 +127,61 @@ class Check(Case):
         self.assertProblem("placeholder")
 
 
+class Skills(Case):
+    LAST = "| 2026-12-30 | [M01 Missing values](<modules/M01 Missing values.md>) | Passed: explained `NOT IN` on a new case | | 2027-01-06 |"
+
+    def set_skills(self, *skills):
+        file = self.folder / "course.json"
+        file.write_text(json.dumps(json.loads(file.read_text(encoding="utf-8")) | {"skills": list(skills)}), encoding="utf-8")
+
+    def missing(self):
+        return [m for _, _, m, _ in course.skill_states(self.folder)]
+
+    def review(self, day, again=""):
+        self.change("progress.md", self.LAST, f"{self.LAST}\n| {day} | M01 Missing values | kept | | {again} |")
+
+    def test_waits_for_every_module_and_review(self):
+        self.assertEqual(self.missing(), [["M01 has a review on 2027-01-06", "M02 is not passed"]])
+
+    def test_ready_after_a_month(self):
+        self.set_skills({"name": "SQL", "modules": ["M01"]})
+        self.review("25.01.2027")  # 28 days after 2026-12-28
+        self.assertEqual(self.missing(), [[]])
+
+    def test_too_early_or_still_shaky(self):
+        self.set_skills({"name": "SQL", "modules": ["M01"]})
+        for day, again, words in (("2027-01-24", "", "not checked again"), ("2027-02-10", "2027-02-12", "review on 2027-02-12")):
+            with self.subTest(day):
+                self.review(day, again)
+                self.assertIn(words, self.missing()[0][0])
+                shutil.copy(EXAMPLE / "progress.md", self.folder / "progress.md")
+
+    def test_a_tick_without_journal_is_not_enough(self):
+        self.set_skills({"name": "SQL", "modules": ["M02"]})
+        self.change("progress.md", "- [ ] [M02", "- [x] [M02")
+        self.assertIn("not checked again", self.missing()[0][0])
+
+    def test_command(self):
+        def run():
+            done = subprocess.run([sys.executable, course.__file__, "skills", str(self.folder)], capture_output=True, encoding="utf-8")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            return done.stdout
+        self.assertTrue(run().startswith("WAITS"))
+        self.review("2027-01-30")
+        self.set_skills({"name": "SQL für alle", "modules": ["M01"]}, {"name": "Old", "modules": ["M02"], "offered": True})
+        self.assertEqual(run().splitlines(), ["READY    SQL für alle (M01)", "OFFERED  Old (M02)"])
+        self.set_skills()
+        self.assertIn("names no skills", run())
+
+    def test_faulty_lists(self):
+        self.set_skills({"name": "SQL", "modules": ["M09"]})
+        self.assertProblem("names M09")
+        for skill in ("SQL", {"name": "SQL"}, {"name": " ", "modules": ["M01"]}, {"name": "SQL", "modules": []}, {"name": "SQL", "modules": "M01"}, {"name": "SQL", "modules": ["M01"], "offered": "yes"}):
+            with self.subTest(skill):
+                self.set_skills(skill)
+                self.assertProblem("skills must be a list")
+
+
 class Sources(Case):
     """Against a small local web server, so the tests need no internet."""
 

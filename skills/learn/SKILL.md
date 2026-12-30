@@ -61,6 +61,16 @@ Save after every passed module, not only at the end.
 
 **Optional certificates:** if the curriculum lists one that fits the module just passed, mention it once in a sentence. Check price, dates and conditions on the provider's page first. The learner signs up, takes the test and posts it themselves. Declined is declined.
 
+**Skills for a profile, optional:** when a review leaves a module with nothing left to review, save the journal row first, then run
+
+```
+python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" skills "<course folder>"
+```
+
+For what it lists as `READY`, at most three at a time, ask once whether the learner wants to add it to LinkedIn or a CV. If yes, give the name of the skill and two sentences to copy, in the language of their profile, that say what they did and showed, taken from the pass criteria and their own work. No level such as "expert", no confidential details, nothing they did not show. The text says that this was self-study and claims no job experience. Link to https://www.linkedin.com/in/me/details/skills/ and let them add it themselves: LinkedIn suggests its own spelling while typing. **Never** change a profile for them, not even with a browser tool, because LinkedIn forbids automated activity and it is their account. Yes or no, set `"offered": true` for that skill in `course.json` and do not ask again.
+
+`WAITS` stays unmentioned unless they ask. Does the course name no skills? Add them by the rules in `../new-course/references/credentials.md`, then run it again.
+
 In a final case you are the examiner: no hints until it is over.
 
 ## Learning record

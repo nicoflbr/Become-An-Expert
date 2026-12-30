@@ -8,5 +8,6 @@
   "modules": "modules",
   "lab": "lab",
   "levels": ["Newcomer", "Reader", "Query builder", "Fault finder", "Analyst"],
-  "built": ["M01", "M02"]
+  "built": ["M01", "M02"],
+  "skills": [{ "name": "SQL joins and missing values", "modules": ["M01", "M02"] }]
 }

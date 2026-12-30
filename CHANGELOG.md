@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Skills for LinkedIn or a CV, optional: a course can name the skills it shows. Once all modules of a skill are passed and kept over a month of reviews, the tutor suggests it once, with a short text to copy. You add it yourself, the plugin never touches your profile
+- New: `course.py skills` lists which skills are ready and what the others still need
+
+Courses built with earlier versions keep working. The tutor adds the skills when the first module has no review left.
+
 ## 0.3.0
 
 - Three questions about how you like to learn shape order, material, step size and session length. Practice, recall and pass criteria stay for everyone

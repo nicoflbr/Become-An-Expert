@@ -33,4 +33,12 @@ Explain it when the learner has earned one, do not do it for them:
 - Use the exact official name and issuer. This course itself is not a certificate and is not listed as one.
 - Stronger than a badge: something they built or solved in the course, described in two sentences. Without confidential work data.
 
+## Skills the course can show
+
+Name one to five skills in `course.json` under `skills`, each with the modules that prove it together: `{"name": "SQL", "modules": ["M01", "M02"]}`. The tutor suggests a skill for LinkedIn or a CV once all of its modules are passed and kept over a month of reviews.
+
+- Use the usual name from job adverts, not the title of a module.
+- No wider than the modules: two modules on joins show "SQL joins", not "Databases".
+- Include every module the skill needs, also planned ones. Nothing that fits? Leave the list out.
+
 The learner signs up, pays, takes exams and posts themselves. Never take a test for them, and do not help with real exam questions that leaked.

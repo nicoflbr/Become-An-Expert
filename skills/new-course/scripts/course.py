@@ -3,6 +3,7 @@
     python course.py check <course folder>      structure and evidence, offline
     python course.py sources <course folder>    opens every source and looks for the quoted wording
     python course.py show <url> <words>          what a page says around these words, to quote it
+    python course.py skills <course folder>      which skills the learner has shown and kept
     python course.py register <course folder>
     python course.py use <id>
     python course.py list
@@ -41,6 +42,7 @@ MATH = re.compile(r"\$\$.*?\$\$|\$[^$\n]+\$", re.S)
 UNSPACED = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
 WORD = re.compile(rf"(?:(?<!\w)[-\u2212])?\d+(?:[.,:]\d+)*|[{UNSPACED}]|[^\W\d_{UNSPACED}]+")
 PAGE_SECONDS, PAGE_BYTES = 45, 30_000_000
+KEPT_DAYS = 28  # reviews run over 2 days, 1 week and 1 month
 
 
 class Unusable(Exception):
@@ -91,6 +93,12 @@ def read_course(folder):
     for key in ("levels", "built", "planned"):
         if key in course and not (isinstance(course[key], list) and all(isinstance(x, str) for x in course[key])):
             raise Unusable(f"course.json: {key} must be a list of texts")
+    skills = course.get("skills", [])
+    if not (isinstance(skills, list) and all(
+        isinstance(s, dict) and isinstance(s.get("name"), str) and s["name"].strip()
+        and isinstance(s.get("modules"), list) and s["modules"] and all(isinstance(m, str) for m in s["modules"])
+        and isinstance(s.get("offered", False), bool) for s in skills)):
+        raise Unusable('course.json: skills must be a list of {"name": "...", "modules": ["M01"]}')
     return course
 
 
@@ -103,6 +111,42 @@ def section(text, marker):
 def lab_path(folder, course):
     lab = course.get("lab") or ""
     return (folder / lab).resolve() if lab else None
+
+
+def journal(text):
+    """Readable journal rows as (module number, date, date of the next review or None)."""
+    for raw in text.splitlines():
+        cells = [plain(c) for c in re.split(r"(?<!\\)\|", raw)[1:-1]]
+        number = re.match(r"M\d+", cells[1]) if len(cells) == 5 else None
+        if number and (day := iso_date(cells[0])):
+            yield number.group(), day, iso_date(cells[4])
+
+
+def skill_states(folder):
+    """Returns (name, modules, what is missing, already offered) for every skill of the course.
+
+    A skill is ready when each of its modules is passed, has no review left, and
+    was still known at least KEPT_DAYS after the first session on it.
+    """
+    course = read_course(folder)
+    text = read(folder / course.get("progress", "progress.md"))
+    passed = {m[1] for line in text.splitlines() if (m := MODULE.match(plain(line))) and plain(line)[3] in "xX"}
+    days, review = {}, {}
+    for nr, day, again in journal(text):
+        days.setdefault(nr, []).append(day)
+        review[nr] = again  # the newest row counts
+    states = []
+    for skill in course.get("skills", []):
+        missing = []
+        for nr in skill["modules"]:
+            if nr not in passed:
+                missing.append(f"{nr} is not passed")
+            elif review.get(nr):
+                missing.append(f"{nr} has a review on {review[nr]}")
+            elif nr not in days or (max(days[nr]) - min(days[nr])).days < KEPT_DAYS:
+                missing.append(f"{nr} was not checked again after {KEPT_DAYS} days")
+        states.append((skill["name"], skill["modules"], missing, skill.get("offered", False)))
+    return states
 
 
 def check_progress(text, problems):
@@ -392,6 +436,10 @@ def check_folder(folder):
     for nr in course.get("built", []):
         if nr not in modules:
             problems.append(f"course.json: built names {nr}, which does not exist")
+    for skill in course.get("skills", []):
+        for nr in skill["modules"]:
+            if nr not in modules:
+                problems.append(f"course.json: skill {skill['name']} names {nr}, which does not exist")
     if planned:
         hints.append(f"modules not written yet: {', '.join(planned)}")
     waiting = [nr for nr in modules if nr not in [*course.get("built", []), *planned]]
@@ -465,6 +513,16 @@ def main(arguments):
                 register(folder)
         case ["show", url, *wanted] if wanted:
             return show(url, " ".join(wanted))
+        case ["skills", path]:
+            try:
+                states = skill_states(Path(path).expanduser().resolve())
+            except Unusable as error:
+                raise SystemExit(str(error)) from None
+            for name, modules, missing, offered in states:
+                state = "OFFERED" if offered else "WAITS  " if missing else "READY  "
+                print(f"{state}  {name} ({', '.join(modules)}){': ' + '; '.join(missing) if missing and not offered else ''}")
+            if not states:
+                print("This course names no skills.")
         case ["use", course_id]:
             use(course_id)
         case ["list"]:

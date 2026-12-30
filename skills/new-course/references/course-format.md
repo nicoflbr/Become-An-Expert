@@ -31,11 +31,12 @@ File names may be translated, except `course.json`. The panel and the script rea
   "lab": "C:/Lab/sql-basics",
   "levels": ["Newcomer", "Reader", "Query builder"],
   "built": ["M01", "M02"],
-  "planned": ["M03"]
+  "planned": ["M03"],
+  "skills": [{ "name": "SQL", "modules": ["M01", "M02", "M03"] }]
 }
 ```
 
-`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `goal` is one sentence and appears on the learning record. Only if the learner wants it, `learner` holds a name and `works` a list of own work for that record. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, links to them are allowed, and they are never taught before they are written.
+`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `goal` is one sentence and appears on the learning record. Only if the learner wants it, `learner` holds a name and `works` a list of own work for that record. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, links to them are allowed, and they are never taught before they are written. `skills`, optional, names what the learner can add to a profile once all listed modules are passed and kept, see credentials.md. The tutor adds `"offered": true` after asking.
 
 ## Progress file
 
