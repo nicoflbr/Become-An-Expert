@@ -19,6 +19,12 @@ Ask one thing at a time, few words needed to answer. Skip what the conversation 
 - **Start:** What do they already do well? Existing knowledge is a bridge: someone who knows PowerShell learns Python fastest by comparison.
 - **Level check:** four or five short questions from the field, from basic to hard. Do not teach yet. Self-assessment is unreliable, answers are not. Record the result as the starting point.
 - **Language:** in which language should the course be written? Suggest the one they are using. If most sources, tools or exams use another one, offer to keep the technical terms in it, with a translation at first use. Pictures, videos and voice follow the same choice.
+- **Preferences**, three short questions, "no preference" is fine:
+  1. Something new: try it first, see an example first, or read first?
+  2. Material: rather pictures and videos, text, or sound?
+  3. Sessions: how long at a time, and how much typing is all right?
+
+  They shape the form, see "Fit the learner" in `references/blueprint.md`. Do not sort people into learning types.
 - **Limits:** money, equipment, operating system, health or legal limits. Time only if there is a deadline.
 - **Place:** a folder for the course (an Obsidian vault works well) and a separate one for the lab. Keep the lab out of OneDrive, Dropbox and iCloud: sync locks files, and labs can hold secrets.
 

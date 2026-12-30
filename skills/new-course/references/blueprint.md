@@ -30,6 +30,23 @@ A module fits one to three sessions and follows this path:
 
 **Pass criteria** are observable, need no help, and stay fixed. "Finds a planted fault within 15 minutes" works, "understands DNS" does not. The learner can see them from the start: nobody should have to guess what counts.
 
+## Fit the learner
+
+People have real preferences, and a course they enjoy is easier to stay with. But there is no adequate evidence that teaching by "learning type" (visual, auditory and so on) makes anyone learn more: [Pashler et al. 2008](https://digitalcommons.usf.edu/psy_facpub/1765/). So preferences decide the form, never whether someone practises.
+
+| Adapts to the person | Stays for everyone |
+|---|---|
+| what comes first: trying, example or text | doing it yourself, predicting results |
+| share of pictures, videos, text and sound | recall and spaced review |
+| size of steps, length of sessions, amount of typing | finding faults |
+| examples from their life, comparisons with what they know | the pass criteria and the proof for every claim |
+
+- **Trying first** means a small safe attempt before the explanation. **Reading first** means a short text, then the same task.
+- **The subject has a say too:** pronunciation needs sound, a network needs a picture, whatever someone prefers. Say so when you deviate.
+- The level check matters more than any preference: beginners need worked examples and small steps, advanced learners need cases.
+- Wants only to read? Give good texts, and keep the questions short. Do not drop them.
+- Write the answers into the progress file under "How this learner learns best". The tutor keeps that section up to date.
+
 ## Build in from the start
 
 - **Spaced review** after 2 days, 1 week and 1 month, with new cases instead of the old question. Write some for every module, with folded solutions.

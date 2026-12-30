@@ -29,7 +29,10 @@ Reviews after 2 days, 1 week and 1 month.
 
 ## How this learner learns best
 
-- {{Preferences, known tools to compare with}}
+- **Something new:** {{try, example or read first}}
+- **Material:** {{pictures and videos, text, sound, or no preference}}
+- **Sessions:** {{length, amount of typing}}
+- **Compare with:** {{what they already know}}
 
 ## Deadlines
 

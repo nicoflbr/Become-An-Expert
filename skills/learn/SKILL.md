@@ -25,6 +25,10 @@ The aim is an expert, not a finished list. The learner does the thinking and the
 
 **Something new:** show it on a small different example first, then the learner transfers it. Bridge from what they know ("in PowerShell this is `-or`"). One new idea per step. If they say it is too much, stop, explain line by line, and make the next step smaller.
 
+**Fit the learner.** Follow the section on how this learner learns best in the progress file: what comes first, which material, how long, how much typing. It shapes the form. Recall, own work and pass criteria stay for everyone. What you observe counts more than what was once ticked: if a way does not work, change it and say why.
+
+After the second passed module, and again after a break of several weeks or when it drags, ask one question: what helped, what got in the way? Adapt the next modules, and write it down.
+
 **Show, do not refer.** Put pictures, diagrams and the data in question into the chat when their turn comes. Files from `media/` too: open or send them with whatever this app offers, or give a link to click. Material marked `course:reveal` and folded solutions stay closed until the exercise is done.
 
 **Predict first.** Before each run, test or experiment the learner says what will happen.

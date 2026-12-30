@@ -57,7 +57,7 @@ In the desktop app: **+** next to the prompt box, **Plugins**, **Add marketplace
 /become-an-expert:new-course I want to run a small company network safely on my own
 ```
 
-Claude asks a few questions, including the language of the course, tests your level, researches, and shows you the outline. Nothing is built before you approve it.
+Claude asks a few questions, including the language and how you like to learn, tests your level, researches, and shows you the outline. Nothing is built before you approve it.
 
 **3. Learn.**
 
@@ -69,7 +69,7 @@ Claude asks a few questions, including the language of the course, tests your le
 > Building a course is thorough on purpose and uses a noticeable part of your Claude usage. Learning sessions need far less.
 
 > [!IMPORTANT]
-> This is an early version (0.2). The parts are tested, but building a full course from start to finish has not been tried out yet. Please report what does not work.
+> This is an early version (0.3). The parts are tested, but building a full course from start to finish has not been tried out yet. Please report what does not work.
 
 ## How it works
 
@@ -144,6 +144,8 @@ It shows the time of this session, your level, the next module, due reviews and 
 **Can I have several courses?** Yes. The last one you built is active. Name another one when you start a session, and the tutor switches.
 
 **Can a course contain mistakes?** Yes. Claude can be wrong even with sources. The evidence file, the script and the review lower the risk but do not remove it: a script finds an invented quote, not a misunderstood one. For health, law, money and electricity, ask a professional.
+
+**Does it adapt to how I learn?** Yes. You say whether you like to try, see an example or read first, which material you prefer and how long a session should be. After two modules the tutor asks what helped and adapts. It does not sort you into a "learning type": [a review of the research](https://digitalcommons.usf.edu/psy_facpub/1765/) found no adequate evidence that this helps. Practice and recall stay for everyone.
 
 **Will I really become an expert?** A course gives you a tested foundation and the habits of one. Real experience with real consequences still has to come on top.
 

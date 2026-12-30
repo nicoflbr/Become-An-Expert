@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Three questions about how you like to learn shape order, material, step size and session length. Practice, recall and pass criteria stay for everyone
+- The tutor asks after the second module what helped, and adapts
+
 ## 0.2.0
 
 - Every claim needs proof: `evidence.md` holds source, wording and date. `course.py sources` opens the sources and looks for the wording, and a course that fails is not registered
