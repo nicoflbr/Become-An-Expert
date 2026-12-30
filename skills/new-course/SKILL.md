@@ -19,7 +19,6 @@ Ask one thing at a time, few words needed to answer. Skip what the conversation 
 
 - **Language:** in which language should the course be written? Suggest the one they are using. If most sources, tools or exams use another one, offer to keep the technical terms in it, with a translation at first use. Pictures, videos and voice follow the same choice.
 - **Goal:** What should they be able to do at the end, and what for (job, exam, hobby, project)?
-- **Setting:** Will they do this alone, in a team, for customers or a whole organisation? Hardly anyone mentions it, and it changes what they need: sharing, roles, permissions, rules, handing over.
 - **Start:** What do they already do well? Existing knowledge is a bridge: someone who knows PowerShell learns Python fastest by comparison.
 - **Level check:** five to eight short questions from the field, one at a time. Always do it, unless the learner declines. Say that it is no exam and that "I don't know" is a good answer. Self-assessment is unreliable, answers are not.
   - Start in the middle: a right answer leads to a harder question, a wrong one to an easier one. Cover each main area of the topic at least once, with small real cases ("what happens if ...") rather than definitions.

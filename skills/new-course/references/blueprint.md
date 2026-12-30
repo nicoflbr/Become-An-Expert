@@ -15,8 +15,6 @@
 | 2 Depth | What if it goes wrong or gets large? | rare faults, limits, trade-offs |
 | 3 Responsibility | What should be done, and why? | decide, defend, teach, final case |
 
-If the learner works with others, stage 3 also covers that: sharing knowledge, roles and permissions, agreeing on rules, introducing it to people who did not ask for it.
-
 Small topics need one stage and four modules, large ones three stages and twenty. Do not fill up. Name what was left out on purpose, and why.
 
 ## A module
