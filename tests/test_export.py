@@ -34,13 +34,21 @@ class Export(unittest.TestCase):
             self.assertNotIn(words, page)
 
     def test_optional_details_are_escaped(self):
-        self.course(learner="A <b>& B", works=["Report `x`", "Site: https://example.org/a?b=1&c=2.", "[My `tool`](https://example.org/my__file_(x))", "(see https://example.org/b)"], goal="Know **it**", language="de-DE")
+        self.course(learner="A <b>& B", works=["Report `x`", "Site: https://example.org/a?b=1&c=2.", "[My `tool`](https://example.org/my__file_(x))", "(see https://example.org/b)"], goal="Know **it**", language="de-DE", export={"language": "de"})
         page, name = export.build(self.folder, DAY)
         self.assertEqual(name, "lernnachweis-2026-12-31")
         for words in ("A &lt;b&gt;&amp; B", "<li>Report <code>x</code></li>", '<a href="https://example.org/a?b=1&amp;c=2">example.org/a?b=1&amp;c=2</a>.',
                       '<a href="https://example.org/my__file_(x)">My <code>tool</code></a>', '(see <a href="https://example.org/b">example.org/b</a>)', "hat 1 von 2 Modulen", "Zwischenstand", "30.12.2026"):
             self.assertIn(words, page)
         self.assertNotIn('class="blank"', page)
+
+    def test_english_whatever_language_the_course_has(self):
+        self.course(language="de", title="SQL ohne Überraschungen", export={"title": "SQL without surprises"})
+        page, name = export.build(self.folder, DAY)
+        self.assertEqual(name, "learning-record-2026-12-31")
+        for words in ('<html lang="en">', "has passed 1 of 2 modules", "SQL without surprises"):
+            self.assertIn(words, page)
+        self.assertNotIn("Überraschungen", page)
 
     def test_hints_are_named(self):
         self.course(helped={"M01": "the `NOT IN` query", "M02": "not passed, so not shown"})

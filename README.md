@@ -149,7 +149,7 @@ This lowers the risk, it does not remove it: a course [can still contain mistake
 
 <p align="center"><img src="docs/images/record.png" alt="Learning record of the example course, laid out like a certificate: name, course, one of two modules passed, period, date and who assessed it" width="720"></p>
 
-One click in the panel writes a PDF with this first page. The pages after it say for each passed module what you did, where you practised it and what you can explain.
+One click in the panel writes a PDF with this first page. The pages after it say for each passed module what you did, where you practised it and what you can explain. It is in English, whatever language your course has. German is possible too.
 
 - **Honest by design.** Simulated stays simulated, parts done with hints are named, and it claims no job experience.
 - **Private by default.** Test questions, gaps, notes and points stay out. Your name appears only if you want it.
@@ -174,7 +174,7 @@ Labels are in English or German. The course itself can be in any language.
 
 No streaks and no pressure.
 
-<sub>Drawn from the panel's own code with example data, before the export button was added. Fonts and colours follow your app. The chat text further up is an example.</sub>
+<sub>Drawn from the panel's own code with example data. Fonts and colours follow your app. The chat text further up is an example.</sub>
 
 <br clear="both">
 
@@ -211,7 +211,7 @@ A course gives you a tested foundation and the habits of one. Real experience wi
 <details>
 <summary><b>Can I show what I learned?</b></summary><br>
 
-The outline names certificates and free courses that fit, where they exist, and what they really prove. The tutor can also suggest a skill for your LinkedIn profile or CV, once you have passed all its modules and still knew them after a month of reviews. You add it yourself, the plugin never touches your profile.
+The outline names certificates and free courses that fit, where they exist, and what they really prove. The tutor can also suggest a skill for your LinkedIn profile or CV, in English, once you have passed all its modules and still knew them after a month of reviews. You add it yourself, the plugin never touches your profile.
 
 </details>
 

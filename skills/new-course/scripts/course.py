@@ -125,6 +125,9 @@ def read_course(folder):
         and all(isinstance(x.get(k, []), list) and all(isinstance(a, str) and a.strip() for a in x.get(k, [])) for k in ("done", "explains"))
         for x in record.values())):
         raise Unusable('course.json: record must be like {"M01": {"topics": "Filters", "setting": "local database", "confirmed": "2027-01-06", "done": ["Repaired a query"], "explains": ["Why rows go missing"]}}')
+    outside = course.get("export", {})
+    if not (isinstance(outside, dict) and all(isinstance(x, str) and x.strip() for x in outside.values())):
+        raise Unusable('course.json: export must be like {"language": "en", "title": "Baking bread", "goal": "Bake a loaf without a recipe"}')
     tests = course.get("tests", {})
     if not (isinstance(tests, dict) and all(
         isinstance(x, dict) and isinstance(x.get("run"), list) and x["run"] and all(isinstance(a, str) for a in x["run"])
@@ -138,6 +141,11 @@ def read_course(folder):
         and isinstance(s.get("offered", False), bool) for s in skills)):
         raise Unusable('course.json: skills must be a list of {"name": "...", "modules": ["M01"]}')
     return course
+
+
+def export_language(course):
+    """The learning record is in English, whatever language the course has, unless the learner wants another one."""
+    return course.get("export", {}).get("language", "en")
 
 
 def section(text, marker):
@@ -628,6 +636,11 @@ def check_folder(folder):
     unworded = [nr for nr in passed if not (record.get(nr, {}).get("setting") and (record[nr].get("done") or record[nr].get("explains")))]
     if unworded:
         hints.append(f"passed, but record in course.json does not say yet where it was practised and what was shown: {', '.join(unworded)}")
+    if course.get("language", "en")[:2].lower() != export_language(course)[:2].lower():
+        missing = [key for key in ("title", "goal") if key not in course.get("export", {})]
+        missing += [nr for nr in modules if not (record.get(nr, {}).get("title") and record[nr].get("topics"))]
+        if missing:
+            hints.append(f"the learning record is in another language than the course, still to translate in course.json (export, record): {', '.join(missing)}")
     held = {}
     for nr, day, _ in journal(read(progress)) if progress.is_file() else ():
         held.setdefault(nr, []).append(day)

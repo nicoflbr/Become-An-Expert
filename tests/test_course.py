@@ -44,6 +44,10 @@ class Check(Case):
     def test_example_is_fine(self):
         self.assertEqual(course.check(EXAMPLE)[0], [])
 
+    def test_notes_what_the_record_still_needs_in_english(self):
+        self.change("course.json", '"language": "en"', '"language": "de"')
+        self.assertTrue(any("still to translate in course.json (export, record): title, goal, M01, M02" in h for h in course.check(self.folder)[1]))
+
     def test_finds_structural_faults(self):
         page = "modules/M02 Joins that lie.md"
         for name, old, new, words in (
@@ -60,6 +64,7 @@ class Check(Case):
             ("course.json", '"solution": "solution" },', '"solution": "../x" },', "tests must be like"),
             ("course.json", '"M01": { "run"', '"M07": { "run"', "tests names M07"),
             ("course.json", '"lab": "lab"', '"lab": "lab", "helped": {"M09": "x"}', "helped names M09"),
+            ("course.json", '"lab": "lab"', '"lab": "lab", "export": {"title": " "}', "export must be like"),
             ("course.json", '"lab": "lab"', '"lab": "lab", "helped": ["M01"]', "helped must be like"),
             ("course.json", '"M02": {\n      "topics"', '"M09": {\n      "topics"', "record names M09"),
             ("course.json", '"explains": ["Why', '"explains": ["", "Why', "record must be like"),

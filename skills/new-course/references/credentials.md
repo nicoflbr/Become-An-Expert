@@ -37,7 +37,7 @@ Explain it when the learner has earned one, do not do it for them:
 
 Name one to five skills in `course.json` under `skills`, each with the modules that prove it together: `{"name": "SQL", "modules": ["M01", "M02"]}`. The tutor suggests a skill for LinkedIn or a CV once all of its modules are passed and kept over a month of reviews.
 
-- Use the usual name from job adverts, not the title of a module.
+- Use the usual **English** name from job adverts, as LinkedIn lists it, not the title of a module. That holds for courses in other languages too.
 - No wider than the modules: two modules on joins show "SQL joins", not "Databases".
 - Include every module the skill needs, also planned ones. Nothing that fits? Leave the list out.
 

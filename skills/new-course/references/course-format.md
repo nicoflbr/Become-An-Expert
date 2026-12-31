@@ -38,15 +38,17 @@ File names may be translated, except `course.json`. The panel and the script rea
 }
 ```
 
-`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `goal` is one sentence and appears on the learning record. Only if the learner wants it, `learner` holds a name (without it the record has a line to write one on) and `works` a list of own work for that record. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, links to them are allowed, and they are never taught before they are written. `tests`, optional, says how the script can test a lab: `folder` inside the lab, the command as a list, and the folder with the solution inside `folder`. It works in a temporary copy without files that may hold secrets: first the starter, which must fail as long as the learner has not begun, then with the solution copied over it, which must pass. Labs without such tests are listed as checked by a person only. `helped`, optional, names what a passed module still owes, such as `{"M01": "the last query"}`: the tutor sets it, the learning record only says that parts were done with hints. `record` holds the words of the learning record per module, see below. `skills`, optional, names what the learner can add to a profile once all listed modules are passed and kept, see credentials.md. The tutor adds `"offered": true` after asking.
+`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `goal` is one sentence and appears on the learning record. Only if the learner wants it, `learner` holds a name (without it the record has a line to write one on) and `works` a list of own work for that record. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, links to them are allowed, and they are never taught before they are written. `tests`, optional, says how the script can test a lab: `folder` inside the lab, the command as a list, and the folder with the solution inside `folder`. It works in a temporary copy without files that may hold secrets: first the starter, which must fail as long as the learner has not begun, then with the solution copied over it, which must pass. Labs without such tests are listed as checked by a person only. `export`, optional, holds what the learning record needs in its own language: it is in English unless `language` in it names another one, and `title` and `goal` give course title and goal in that language, such as `{"title": "Baking bread", "goal": "Bake a loaf without a recipe"}`. A course in another language needs both. `helped`, optional, names what a passed module still owes, such as `{"M01": "the last query"}`: the tutor sets it, the learning record only says that parts were done with hints. `record` holds the words of the learning record per module, see below. `skills`, optional, names what the learner can add to a profile once all listed modules are passed and kept, see credentials.md. The tutor adds `"offered": true` after asking.
 
 ### Words of the learning record
 
 People who do not know the course read them: a recruiter looks for terms, an expert asks "did you really do that, and where?". Every line has to survive that question.
 
+**Written in English**, whatever language the course has, because it leaves the course and English is read everywhere. That holds for all keys below, for `works` and for `export`. The learner wants another language? Set `language` in `export` and write everything in that one. The labels exist in English and German, any other language gets English ones. Translate the meaning with the usual terms of the field, never more than the journal says.
+
 | Key | Holds | Written |
 |---|---|---|
-| `title` | a clearer name, only if the module name needs one | with the course |
+| `title` | a clearer name, needed if the module name is unclear or in another language | with the course |
 | `topics` | the terms of the field, one line | with the course |
 | `setting` | where it was practised: "local lab", "local tests against a simulated Azure", "own Azure subscription", "own kitchen", "written cases" | after passing |
 | `confirmed` | the date of the last journal row on which everything below was shown | after passing |
@@ -58,9 +60,9 @@ People who do not know the course read them: a recruiter looks for terms, an exp
 - **Explained is not done.** Whoever only explained something gets it under `explains`. "Used", "secured" and "fixed" need an action that took place.
 - **Name the real thing.** A fault in a firewall rule is not "a DNS fault", because the module is about DNS.
 - **With hints** is written behind what was made with hints, and "mostly with hints" if that is what the journal says. If one of three faults was found alone, name the other two as well.
-- **Whose tests?** Tests that came with the lab and tests the learner wrote are counted apart: "15 given and 2 own tests passed". If the exercise already named the solution, say "given".
+- **Whose tests?** Tests that came with the lab and tests the learner wrote are counted apart: "15 provided and 2 self-written tests passed". If the exercise already named the solution, say so.
 - **What the tutor did not see** (taste, sound, pronunciation, a workpiece) is marked: "by own account", "judged from a photo", "from a recording".
-- **A result, not a test question.** "15 given and 2 own tests passed" behind a script says something. "Answers question 2 in two minutes" and names of functions from the lab do not.
+- **A result, not a test question.** "15 provided and 2 self-written tests passed" behind a script says something. "Answers question 2 in two minutes" and names of functions from the lab do not.
 - **No level and no job experience:** no "expert", "proficient" or "professional".
 - **Theory is fine.** A module on history or law may have only `explains`. Never invent practice to fill `done`.
 

@@ -226,7 +226,8 @@ def build(folder, today):
     info, passed, total, period = collect(folder)
     if not passed:
         raise SystemExit("No module is passed yet, so there is nothing to show.")
-    language = str(info.get("language", "en"))
+    info = info | {k: v for k, v in info.get("export", {}).items() if k in ("title", "goal")}
+    language = c.export_language(info)
     w = WORDS["de" if language.lower().startswith("de") else "en"]
     show = w["format"].format
     page = (

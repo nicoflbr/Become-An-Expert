@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+- The learning record is in English, whatever language the course has. Skills for LinkedIn and the text for them are in English too. If you want the record in another language, name it under `export` in `course.json`, labels exist in English and German
+- New: `export` in `course.json` holds course title and goal in the language of the record. `check` notes what is still to translate
+- Before the next export the tutor translates texts that were written in the language of the course
+- The pictures of the panel show the export button, and the README has a clearer structure
+
 ## 0.8.0
 
 - The learning record separates what you did in practice from what you can explain, and names where you practised: local lab, simulated or real. Pass criteria are gone from it, because nobody outside the course knows what "answers question 2 in two minutes" means
