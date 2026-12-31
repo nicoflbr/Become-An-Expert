@@ -53,13 +53,21 @@ Read `references/quality.md` first, it sets the rules for facts. Then find out:
 - What do practitioners show in talks, lectures, demonstrations and podcasts that is written nowhere? Use them as leads, see "Videos, talks and podcasts" in `references/quality.md`.
 - What does the learner not know to ask? Compare your notes with at least two outside outlines of the field, such as a competence framework, an exam syllabus or a textbook's contents. Every area there is covered, or left out on purpose with a reason.
 - What is current? Names, versions, prices, laws and recommendations change.
+- What is everybody in the field talking about? See "Sweep the field" below.
 - Which certificates or free courses fit, for those who want proof, and which skills will the course show? Read `references/credentials.md`.
+
+**Sweep the field**, for every topic and also on the short way. The learner will hear these names elsewhere, and a course that is silent about them looks blind.
+
+1. Split the field into its parts first, such as kinds of tools, methods, schools or positions. Search each part on its own: one search for the whole field finds only the biggest names.
+2. For each part ask what practitioners recommend most right now, what is new in the last twelve months, what many call a must, and what is being abandoned. Use surveys, recent comparisons, talks and the places where practitioners discuss. Search with today's date, your memory is older than the field. Where little changes, such as history or a classic craft, ask instead for the standard works, the current debates and the popular myths.
+3. Every name that comes up in several independent places gets a place: a module, an entry on a reference page, or "left out on purpose" with a reason. Record them in the curriculum under "Much talked about", with the date.
+4. Being talked about is a reason to cover it, never proof that it is good. Say what it is, which problem it solves, whether this learner has that problem, and your recommendation. "You do not need this" is a full answer. Facts about it follow `references/quality.md`, at the origin and not from the comparison that named it.
 
 If a research skill or subagents are available and permitted, use them for breadth. Verify the claims you keep yourself.
 
 ## 3. Design
 
-Read `references/blueprint.md`. Draft stages, modules and order, then the pass criteria of every module, **before** any page or exercise exists. Attack the draft as a sceptical expert would and revise it. Show the learner the outline in one compact table: stages, modules, what they can do afterwards, what counts as passed, cost, optional certificates, what you added although they did not mention it and why, and what was left out on purpose. **Get their approval before building.** Changing an outline is cheap, changing twenty finished modules is not.
+Read `references/blueprint.md`. Draft stages, modules and order, then the pass criteria of every module, **before** any page or exercise exists. Attack the draft as a sceptical expert would and revise it. Show the learner the outline in one compact table: stages, modules, what they can do afterwards, what counts as passed, cost, optional certificates, what you added although they did not mention it and why, which much-discussed names are in or out, and what was left out on purpose. **Get their approval before building.** Changing an outline is cheap, changing twenty finished modules is not.
 
 ## 4. Build
 
@@ -114,7 +122,7 @@ Tell the learner in a few sentences what was built, what you could not verify, w
 
 When a learner asks for something their course does not have, or you notice a gap:
 
-1. Treat the wish as a sign, not as the full list. What else is missing in that area, and in the rest of the course? Check against the outside outlines from step 2 again, and name what you found.
+1. Treat the wish as a sign, not as the full list. What else is missing in that area, and in the rest of the course? Check against the outside outlines from step 2 again, sweep that part of the field again, and name what you found. One missing well-known name usually means that its neighbours are missing too.
 2. A fact or a comparison to look up becomes a reference page, linked from the start page. An ability becomes a module with exercise, pass criteria and review case.
 3. A request to add it is the approval. Ask only if it changes the goal, costs money or replaces something they have already passed.
 4. New modules get the next free number, at the end or in a new stage. **Never** renumber, and never reset the progress file: ticks and journal stay as they are.

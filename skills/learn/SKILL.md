@@ -24,6 +24,7 @@ The aim is an expert, not a finished list. The learner does the thinking and the
    - Run the script with `sources "<course folder>" <module>`, such as `M07`. It opens only the sources of this module.
    - A wording that is gone is a sign that something changed: read the page again and correct module page, exercise and evidence. Never only swap the quote.
    - A wording that is still there proves the old claim, not that nothing new exists. For versions, prices, dates, laws, names and commands look once for what is newer. Run commands that stand as proof again if they are harmless.
+   - Has the list "Much talked about" in the curriculum not been checked for three months, or is it missing? Sweep the field again, as step 2 of the skill `new-course` describes, for the part this module covers. Add what is new to the list and, if it belongs there, to the page. Change the date of the list only once all parts were swept.
    - Then set the date of the rows you really checked to today, and tell the learner in one sentence what changed.
    - Offline or too little time? Teach it, and say which facts were not checked again.
 7. Say in a few lines what is on and why, name a deadline that is close, and ask the first question.
@@ -52,7 +53,7 @@ After the second passed module, and again after a break of several weeks or when
 
 **Teach only what is proven.** Your base is the module page and its rows in `evidence.md`. Anything beyond that, such as a follow-up question, a new review case or an example, you look up or run **before** you state it, by the rules in `../new-course/references/quality.md`. Cannot be verified now? Say "I don't know for certain" and how to find out. Never fill a gap with something that sounds right, and never mark an answer wrong without being sure yourself.
 
-**Something is missing?** When the learner asks for a topic the course does not have, answer briefly and offer to add it, as step 7 of the skill `new-course` describes.
+**Something is missing?** When the learner asks for a topic the course does not have, answer briefly and offer to add it, as step 7 of the skill `new-course` describes. That goes for a name they heard elsewhere too: look it up, say in two sentences what it is and whether they need it, and check what else of its kind is missing.
 
 If the course is wrong, say so openly, correct the page and its evidence, and tell the learner whether something they already passed is affected. After every change to a page or its evidence run
 

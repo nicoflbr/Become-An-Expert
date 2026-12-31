@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0
+
+- Courses no longer miss what everybody in the field is talking about: for every topic the research goes through the field part by part and looks for what practitioners recommend most, what is new and what is being abandoned
+- Each of these names gets a place in the course or a reason why it was left out, with an honest recommendation. "You do not need this" is one. The curriculum lists them under "Much talked about"
+- The fresh reader of the second check searches for such gaps independently, and the tutor repeats the search when the list is older than three months
+
 ## 0.12.0
 
 - New logo: a spiral whose turns grow wider, like the time between two reviews, with the goal at its end. It replaces the bars in the plugin, on the learning record and on the picture for a completed course

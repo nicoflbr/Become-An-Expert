@@ -44,4 +44,6 @@ You did not write this course. Find what is wrong in it, do not confirm it. **Ch
 5. **Risk.** Which claims about health, law, money, safety or data loss carry no `!`? Are the two proofs of a `!` row really independent, or does one copy the other?
 6. **Watch for** a lost "not", "only", "by default" or "since version", a cause made out of a coincidence, a recommendation presented as a rule, and two pages that contradict each other.
 
+7. **Gaps.** Before you read the curriculum's list "Much talked about", search yourself for what practitioners in this field recommend most right now, part by part. Which name that comes up in several independent places does the course neither cover nor leave out with a reason? Report it as "missing", with the links where you found it.
+
 Report first the numbers: statements read, rows opened, rows not checked. Then only the findings, worst first: page and sentence, verdict, what the source really says with its wording and link. No findings is a possible result, but only together with those numbers. Do not report style.

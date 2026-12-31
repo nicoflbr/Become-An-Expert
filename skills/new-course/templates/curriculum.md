@@ -27,6 +27,14 @@ No module needs them. A certificate of completion is not a certification.
 |---|---|---|---|---|---|---|
 | [{{Name}}]({{URL}}) | {{provider}} | {{completion, quiz or examined ability}} | M01 | {{duration}} | {{cost, renewal}} | {{YYYY-MM-DD}} |
 
+## Much talked about
+
+What practitioners name most right now, checked {{YYYY-MM-DD}}. Being well known is no proof of quality.
+
+| Name | What it is | Where in the course | For you |
+|---|---|---|---|
+| {{Name}} | {{one phrase}} | {{M01, reference page or left out}} | {{recommendation in one phrase}} |
+
 ## Left out on purpose
 
 - **{{Topic}}:** {{reason, and when it becomes worth it}}

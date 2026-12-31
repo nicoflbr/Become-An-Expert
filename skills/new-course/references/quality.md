@@ -71,6 +71,7 @@ Take the role of a reviewer who wants to find errors, and go through every modul
 - [ ] Does anything before an exercise give its answer away? Look at pictures, file names and the messages of the check script too. If an AI does part of the exercise, can it read the solution?
 - [ ] Is a term used before it is explained?
 - [ ] Would an expert in the field miss something important? Go through the outside outlines of the field once more, area by area.
+- [ ] Search once more for what practitioners recommend most right now, part by part. Does every name that keeps coming up have a place in the course or a reason under "Left out on purpose"?
 - [ ] Does the course only mirror the words the learner used? Name at least three things in it they did not ask for but need.
 
 Fix and repeat until a pass finds nothing serious. Then hand the course to a fresh reader, see `second-check.md`: you know what you meant, so you read over what you wrote. Tell the learner honestly what remains open.
