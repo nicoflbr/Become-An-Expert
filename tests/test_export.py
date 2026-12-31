@@ -28,25 +28,35 @@ class Export(unittest.TestCase):
     def test_only_passed_modules_and_no_gaps(self):
         page, name = export.build(self.folder, DAY)
         self.assertEqual(name, "learning-record-2026-12-31")
-        for words in ("1 of 2 modules passed", "M01 Missing values", "last checked 2026-12-30", "2026-12-28 to 2026-12-30", "<code>NOT IN</code>", "not a recognised certificate"):
+        for words in ("has passed 1 of 2 modules", "Interim record", "M01 Missing values", "last checked 2026-12-30", "2026-12-28 to 2026-12-30", "<code>NOT IN</code>", "not a recognised certificate", "met without help", 'class="blank"'):
             self.assertIn(words, page)
-        for words in ("M02", "in the list | 2026", "Excel", "Newcomer", "Learner"):
+        for words in ("M02", "in the list | 2026", "Excel", "Newcomer", "Course completed", "partly with hints"):
             self.assertNotIn(words, page)
 
     def test_optional_details_are_escaped(self):
         self.course(learner="A <b>& B", works=["Report `x`"], goal="Know **it**", language="de-DE")
         page, name = export.build(self.folder, DAY)
         self.assertEqual(name, "lernnachweis-2026-12-31")
-        for words in ("A &lt;b&gt;&amp; B", "<li>Report <code>x</code></li>", "Know it", "1 von 2 Modulen", "30.12.2026"):
+        for words in ("A &lt;b&gt;&amp; B", "<li>Report <code>x</code></li>", "Know it", "hat 1 von 2 Modulen", "Zwischenstand", "30.12.2026"):
             self.assertIn(words, page)
+        self.assertNotIn('class="blank"', page)
 
     def test_hints_are_named(self):
         self.course(helped={"M01": "the `NOT IN` query", "M02": "not passed, so not shown"})
         page, _ = export.build(self.folder, DAY)
         self.assertIn("With hints, not yet shown alone: the <code>NOT IN</code> query", page)
         self.assertIn("except where hints are named", page)
-        for words in ("Shown without help", "not passed, so not shown"):
+        self.assertIn("1 partly with hints", page.split('class="details"')[0])
+        for words in ("All criteria listed here were met without help", "not passed, so not shown"):
             self.assertNotIn(words, page)
+
+    def test_whole_course(self):
+        file = self.folder / "progress.md"
+        file.write_text(file.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
+        page, _ = export.build(self.folder, DAY)
+        for words in ("Course completed", "has passed all 2 modules", "M02 Joins that lie"):
+            self.assertIn(words, page)
+        self.assertNotIn("Interim record", page)
 
     def test_nothing_passed_yet(self):
         file = self.folder / "progress.md"

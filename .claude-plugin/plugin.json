@@ -1,6 +1,6 @@
 {
   "name": "become-an-expert",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Builds a researched, hands-on course on any topic, tutors you through it, and shows your progress beside the chat.",
   "author": { "name": "nicoflbr" },
   "license": "MIT",

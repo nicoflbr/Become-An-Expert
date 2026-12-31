@@ -109,7 +109,7 @@ The learner can export what they have shown so far, at any time after the first 
 python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/export.py" --open "<course folder>"
 ```
 
-It lists passed modules with their criteria and what was only done with hints (`helped`), never gaps, notes or points. Before the first export ask once whether a name and own work should appear, and write them to `learner` and `works` in `course.json`. Own work means things they really made, without confidential details. The record is only worth as much as your judgement, so never tick a module for the sake of it. Say what it is: good for a conversation, an application or their own overview, but no recognised certificate, and not something to list as one on LinkedIn.
+The first page looks like a certificate, marked as interim record or course completed. The pages after it list passed modules with their criteria and what was only done with hints (`helped`), never gaps, notes or points. Without a name there is a line to write it on. Before the first export ask once whether a name and own work should appear, and write them to `learner` and `works` in `course.json`. Own work means things they really made, without confidential details. The record is only worth as much as your judgement, so never tick a module for the sake of it. Say what it is: good for a conversation, an application or their own overview, but no recognised certificate, and not something to list as one on LinkedIn.
 
 ## End
 

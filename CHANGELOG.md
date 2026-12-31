@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- The learning record looks like a certificate: a first page with name, course, goal, modules passed, period, date and who assessed it, marked as interim record or course completed. The pages after it list every criterion and how it was assessed
+- Without a name in the course there is a line to write it on
+- It still says plainly that it is not a recognised certificate, that nobody supervised the assessment, and how many modules were partly done with hints
+
 ## 0.6.0
 
 - Short way for small topics: three questions and one or two modules, proposed by itself, with the same proof. The full course stays one click away
