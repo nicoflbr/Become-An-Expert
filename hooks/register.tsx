@@ -14,7 +14,7 @@ const EMPTY: Snapshot = { text: '', title: '', language: '', levels: [], today: 
 const snapshot = atom({ plugin: 'become-an-expert', key: 'snapshot' } as const, EMPTY, { shape: 'snapshot-1' })
 const details = atom({ plugin: 'become-an-expert', key: 'details' } as const, false)
 const minutes = atom({ plugin: 'become-an-expert', key: 'minutes' } as const, 0)
-const exported = atom({ plugin: 'become-an-expert', key: 'exported' } as const, '' as '' | 'running' | 'done' | 'failed')
+const exported = atom({ plugin: 'become-an-expert', key: 'exported' } as const, '' as '' | 'running' | 'done' | 'shared' | 'failed')
 const open = atom({ plugin: 'become-an-expert', key: 'open' } as const, false)
 
 type Registry = { active?: string; courses?: { id: string; path: string }[] }
@@ -84,16 +84,16 @@ async function show($: EngineInterface) {
   await $.ui.open({ id: PANE, title: 'Become an Expert' })
 }
 
-/** Writes the learning record of the active course and opens it. */
-async function exportRecord($: EngineInterface) {
+/** Writes the learning record of the active course and opens it, or the folder and LinkedIn to share it. */
+async function exportRecord($: EngineInterface, share = false) {
   if ((await read($, exported)) === 'running') return
   await update($, exported, () => 'running' as const)
   const script = `${$.plugin.root}/skills/new-course/scripts/export.py`
   // The command is called differently from system to system, and may be missing.
   for (const python of ['python3', 'python', 'py']) {
     try {
-      const { exitCode } = await $.process.run([python, script, '--open'], { timeoutMs: 60_000 })
-      if (exitCode === 0) return await update($, exported, () => 'done' as const)
+      const { exitCode } = await $.process.run([python, script, share ? '--share' : '--open'], { timeoutMs: 90_000 })
+      if (exitCode === 0) return await update($, exported, () => (share ? 'shared' : 'done') as 'shared' | 'done')
     } catch {
       // Not installed under this name: try the next one.
     }
@@ -154,6 +154,12 @@ export const register: Register = on => {
     const color = (m: Module) =>
       m.status === 'passed' ? 'success' : m.status === 'started' ? 'warning' : 'promptBorder'
 
+    const modules = p.stages.flatMap(stage => stage.modules)
+    const isComplete = modules.every(m => m.status === 'passed')
+    const result = (saved === 'done' || saved === 'shared' || saved === 'failed') && (
+      <Text size="footnote" dimColor={saved !== 'failed'} color={saved === 'failed' ? 'warning' : undefined}>{w[saved]}</Text>
+    )
+
     return (
       <Box flexDirection="column" gap={1}>
         <Box flexDirection="column">
@@ -163,6 +169,16 @@ export const register: Register = on => {
             <Text tabular>{duration(elapsed)}</Text>
           </Box>
         </Box>
+
+        {isComplete && (
+          <Box flexDirection="column" gap="xs">
+            <Text size="title" weight="bold" color="success">{`🎉 ${w.complete}`}</Text>
+            <Text>{w.praise(modules.length)}</Text>
+            <Button key="export" label={saved === 'running' ? w.running : w.record} onPress={() => exportRecord($)} />
+            <Button key="share" label={w.share} onPress={() => exportRecord($, true)} />
+            {result}
+          </Box>
+        )}
 
         <Box flexDirection="column" gap="xs">
           {level.title !== '' && <Text dimColor size="footnote">{`${w.level} ${level.nr}`}</Text>}
@@ -175,7 +191,7 @@ export const register: Register = on => {
           </Box>
         </Box>
 
-        {p.next !== '' && (
+        {!isComplete && p.next !== '' && (
           <Box flexDirection="column">
             <Text dimColor size="footnote">{w.next}</Text>
             <Text weight="semibold">{p.next}</Text>
@@ -223,12 +239,10 @@ export const register: Register = on => {
 
         <Box flexDirection="column" gap="xs">
           <Button key="details" plain dimColor label={all ? w.less : w.more} onPress={() => update($, details, v => !v)} />
-          {p.stages.some(stage => stage.modules.some(m => m.status === 'passed')) && (
+          {!isComplete && modules.some(m => m.status === 'passed') && (
             <Button key="export" plain dimColor label={saved === 'running' ? w.running : w.export} onPress={() => exportRecord($)} />
           )}
-          {(saved === 'done' || saved === 'failed') && (
-            <Text size="footnote" dimColor={saved === 'done'} color={saved === 'failed' ? 'warning' : undefined}>{w[saved]}</Text>
-          )}
+          {!isComplete && result}
         </Box>
 
         {s.problem === 'unreadable' && <Text color="warning">{w.unreadable}</Text>}

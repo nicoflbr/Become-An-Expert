@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0
+
+- Completing a course is celebrated: after the last module the tutor congratulates you, opens the learning record by itself and shows a picture with your course. The panel says so too
+- New: a picture (`course-completed.png`) and a text for LinkedIn (`linkedin-post.txt`) beside the record. **Share on LinkedIn** in the panel opens LinkedIn and the folder, you add both and post it yourself. The plugin sends nothing
+
 ## 0.9.0
 
 - The learning record is in English, whatever language the course has. Skills for LinkedIn and the text for them are in English too. If you want the record in another language, name it under `export` in `course.json`, labels exist in English and German

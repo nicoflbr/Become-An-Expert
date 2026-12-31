@@ -120,4 +120,11 @@ When the learner stops or a module is done:
 3. Tick the module only if it is passed. Update the line with the next module. Newly passed, or an open practical part done later, such as the rollout in a real cloud: write `setting`, `confirmed`, `done` and `explains` under `record` in `course.json`, by the rules in `../new-course/references/course-format.md`. Then read them as a sceptical expert in an interview: compare every line with the journal and the learner's files, and correct what claims more or less than that. Show the learner these lines.
 4. Learned how this learner learns best? Add it to that section of the progress file.
 5. Run the same script with `check` instead of `sources`: a damaged progress file would leave the panel empty.
-6. Say in two or three sentences what sits, what is missing, and when it goes on.
+6. **Was that the last module?** Then the course is completed, and that deserves a moment. First finish steps 2 to 5, then run
+
+   ```
+   python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/export.py" --open "<course folder>"
+   ```
+
+   It writes learning record, `course-completed.png` and `linkedin-post.txt` to `exports` and opens the record. Congratulate them warmly and in person: name one or two things they could not do at the start and can do now, from the journal, no empty praise. Show the picture in the chat, open or send it with whatever this app offers. Then offer the choice with clickable answers if possible: share on LinkedIn, only keep the record, or what comes next (open reviews, a course that builds on it). For LinkedIn show the text to copy, adapt it if they like, and run the script with `--share` instead of `--open`: it opens the folder and LinkedIn. **They** add the picture and post it, never you. Do this once per course, not again after a later review.
+7. Say in two or three sentences what sits, what is missing, and when it goes on.

@@ -149,8 +149,11 @@ This lowers the risk, it does not remove it: a course [can still contain mistake
 
 <p align="center"><img src="docs/images/record.png" alt="Learning record of the example course, laid out like a certificate: name, course, one of two modules passed, period, date and who assessed it" width="720"></p>
 
+<p align="center"><img src="docs/images/completed.png" alt="Picture for a post after the last module: course completed, name of the course, name of the learner, all modules passed, beside the learning record" width="720"></p>
+
 One click in the panel writes a PDF with this first page. The pages after it say for each passed module what you did, where you practised it and what you can explain. It is in English, whatever language your course has. German is possible too.
 
+- **A finish worth sharing.** After the last module the tutor congratulates you, opens the record and hands you a picture and a text for LinkedIn. You post it yourself, or not at all.
 - **Honest by design.** Simulated stays simulated, parts done with hints are named, and it claims no job experience.
 - **Private by default.** Test questions, gaps, notes and points stay out. Your name appears only if you want it.
 - **What it is for:** a talk with your manager, an application or your own overview. It is not a recognised certificate.

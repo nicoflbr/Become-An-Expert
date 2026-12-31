@@ -161,6 +161,30 @@ test('the export button appears with the first passed module and reports the res
   await ui.unmount()
 })
 
+test('a completed course is celebrated and can be shared', async ($, on) => {
+  const files = course()
+  const { clock } = engine(on, files)
+  const ran: string[][] = []
+  on('process.run', (_, e) => {
+    ran.push([...e.argv])
+    return { value: { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+  })
+  await $.skill.prompt(LEARN)
+  await clock.advance(1)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Button', key: 'share' })).toBeUndefined()
+  files['/c/sql/progress.md'] = TEXT.replaceAll('- [ ]', '- [x]')
+  await clock.advance(5000)
+  expect(await ui.find({ type: 'Text', text: /Course completed/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /all 3 modules/ })).toBeDefined()
+  await ui.press({ key: 'share' })
+  expect(ran[0]!.slice(2)).toEqual(['--share'])
+  expect(await ui.find({ type: 'Text', text: /You decide what you post/ })).toBeDefined()
+  await ui.press({ key: 'export' })
+  expect(ran[1]!.slice(2)).toEqual(['--open'])
+  await ui.unmount()
+})
+
 test('a closed panel reads nothing until it is opened again', async ($, on) => {
   const { clock, seen } = engine(on, course())
   await $.skill.prompt(LEARN)

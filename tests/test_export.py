@@ -67,6 +67,30 @@ class Export(unittest.TestCase):
             self.assertIn(words, page)
         self.assertNotIn("Interim record", page)
 
+    def test_award_only_for_a_whole_course(self):
+        self.assertEqual(export.award(self.folder, DAY), [])
+        file = self.folder / "progress.md"
+        file.write_text(file.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
+        self.course(title="SQL & `NULL`")
+        files = export.award(self.folder, DAY)
+        post = files[-1].read_text(encoding="utf-8")
+        for words in ('"SQL & NULL": all 2 modules', "- Missing values\n- Joins that lie", "not a recognised certificate"):
+            self.assertIn(words, post)
+        if export.media.find_browser():
+            self.assertTrue(files[0].read_bytes().startswith(b"\x89PNG"))
+
+    def test_share_opens_folder_and_linkedin_only_after_the_last_module(self):
+        with mock.patch.object(export, "show_file") as shown, mock.patch.object(export.webbrowser, "open") as opened, \
+                mock.patch.object(export.media, "find_browser", return_value=None), mock.patch.object(export.sys, "stdout"):
+            with self.assertRaises(SystemExit):
+                export.main(["--share", str(self.folder)])
+            opened.assert_not_called()
+            file = self.folder / "progress.md"
+            file.write_text(file.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
+            self.assertEqual(export.main(["--share", str(self.folder)]), 0)
+        shown.assert_called_once_with(self.folder.resolve() / "exports")
+        opened.assert_called_once_with(export.LINKEDIN)
+
     def test_words_of_the_record(self):
         self.course(record={"M01": {"title": "Missing <values>", "topics": "NULL", "explains": ["Everything"]}})
         page, _ = export.build(self.folder, DAY)

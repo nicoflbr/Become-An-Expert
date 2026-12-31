@@ -10,7 +10,7 @@
   modules/M01 <Name>.md
   media/             pictures, videos, speech; what they were made from in media/source/
   practice/          review cases, optional
-  exports/           learning records, made by the script
+  exports/           learning records, made by the script; after the last module also picture and text for a post
 <lab>/               outside any synced folder
   01-<name>/         starter files, tests, solution/
 ```

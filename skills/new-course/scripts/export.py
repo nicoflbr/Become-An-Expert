@@ -1,13 +1,14 @@
 """Writes a learning record: what the learner has shown so far.
 
-    python export.py [--open] [course folder]      without a folder: the active course
+    python export.py [--open | --share] [course folder]      without a folder: the active course
 
 The first page looks like a certificate. The pages after it list the passed modules
 with their topics, where the learner practised, what they did and what they can explain
 (`record` in course.json), and which of them were partly done with hints (`helped`). Pass criteria, gaps, failed attempts,
 points and notes stay out. Without `learner` in course.json there is
 a line to write the name on. The result is a PDF in the course folder under exports/,
-or a web page if there is no Edge, Chrome or Chromium. Nothing is sent anywhere.
+or a web page if there is no Edge, Chrome or Chromium. Once every module is passed, a picture and a text
+for a post lie beside it, and --share opens the folder and LinkedIn. Nothing is sent anywhere.
 """
 
 import base64
@@ -18,6 +19,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import webbrowser
 from datetime import date
 from pathlib import Path
 
@@ -38,6 +40,8 @@ WORDS = {
         "open": "A later review is still open for {} of {} passed modules.",
         "limits": "The learner created this record on their own computer. Nobody supervised the assessment or checked the learner's identity.",
         "note": "Self-directed study, assessed by an AI tutor. This is not a recognised certificate.",
+        "all": "All {} modules passed", "short": "Self-directed study, assessed by an AI tutor",
+        "post": "I completed the course \"{}\": all {} modules passed.\n\nWhat it covered:\n{}\n\nAn AI tutor assessed every module against fixed pass criteria. It was self-directed study, not a recognised certificate.",
     },
     "de": {
         "name": "Lernnachweis", "partial": "Zwischenstand", "complete": "Kurs abgeschlossen", "learner": "Name",
@@ -52,10 +56,13 @@ WORDS = {
         "open": "Eine spätere Wiederholung steht noch aus bei {} von {} bestandenen Modulen.",
         "limits": "Der Nachweis wurde auf dem eigenen Computer der lernenden Person erstellt. Prüfungsaufsicht und Identitätsprüfung gab es nicht.",
         "note": "Selbstständig gelernt, geprüft von einem KI-Tutor. Dies ist kein anerkanntes Zertifikat.",
+        "all": "Alle {} Module bestanden", "short": "Selbstständig gelernt, geprüft von einem KI-Tutor",
+        "post": "Ich habe den Kurs \"{}\" abgeschlossen: alle {} Module bestanden.\n\nDarum ging es:\n{}\n\nEin KI-Tutor hat jedes Modul nach festen Kriterien geprüft. Es war Selbststudium, kein anerkanntes Zertifikat.",
     },
 }
 
 PROJECT = "github.com/nicoflbr/Become-An-Expert"
+LINKEDIN = "https://www.linkedin.com/feed/?shareActive=true"
 
 # The plugin's own logo, see docs/images/logo.svg
 LOGO = (
@@ -112,6 +119,27 @@ footer { break-inside: avoid; margin-top: 5mm; padding-top: 3mm; border-top: .3m
 a { color: #1f3d36 }
 @media screen { .details { max-width: 297mm; padding: 15mm 20mm } }
 """
+
+
+# The picture for a post, 1200 x 627, the size LinkedIn shows in full
+BANNER = """
+body { width: 1200px; height: 627px; overflow: hidden; position: relative; background: radial-gradient(circle at 80% 38%, #2f5a4f, #1f3d36 55%, #19322c) }
+.words { position: absolute; left: 70px; top: 0; width: 560px; height: 100%; display: flex; flex-direction: column; justify-content: center; color: #fbf8f0; z-index: 2 }
+.words .from { display: flex; align-items: center; gap: 14px; font-size: 19px; font-weight: 600; margin-bottom: 40px }
+.words .from svg { width: 50px; height: 50px }
+.words .state { color: #f0c25a; font-size: 23px; font-weight: 600; margin-bottom: 8px }
+.words h1 { color: #fbf8f0; font-size: 58px; line-height: 1.1; margin: 0 0 18px }
+.words h1.long { font-size: 42px }
+.words .who { font-size: 27px }
+.words .count { font-size: 21px; color: #dfe8e0; margin-top: 4px }
+.words .short { font-size: 15px; color: #b9c9bf; margin-top: 34px }
+.sheet { position: absolute; left: 660px; top: 137px; transform-origin: 0 0; transform: rotate(4deg) scale(.455); box-shadow: 0 30px 80px #0009 }
+.sheet .cover { break-after: auto }
+i { position: absolute; width: 13px; height: 13px; border-radius: 3px }
+.line { position: absolute; left: 0; bottom: 0; width: 100%; height: 9px; background: linear-gradient(90deg, #5fae6e 62%, #f0c25a 62%) }
+"""
+CONFETTI = ((600, 70, 20, "#f0c25a"), (690, 45, 60, "#5fae6e"), (800, 80, 35, "#fff4d6"), (930, 38, 10, "#f0c25a"), (1050, 85, 50, "#5fae6e"), (1150, 50, 25, "#f0c25a"),
+            (625, 560, 40, "#5fae6e"), (720, 585, 15, "#f0c25a"), (870, 575, 65, "#fff4d6"), (1165, 575, 30, "#5fae6e"), (605, 330, 50, "#fff4d6"))
 
 
 def text(markdown):
@@ -222,18 +250,54 @@ def details(info, w, show, passed):
         f'<p>Become an Expert, <a href="https://{PROJECT}">{PROJECT}</a></p></footer></div>')
 
 
-def build(folder, today):
+def wording(folder):
+    """What was shown, with title and goal in the language of the record, and the labels for it."""
     info, passed, total, period = collect(folder)
     if not passed:
         raise SystemExit("No module is passed yet, so there is nothing to show.")
     info = info | {k: v for k, v in info.get("export", {}).items() if k in ("title", "goal")}
     language = c.export_language(info)
-    w = WORDS["de" if language.lower().startswith("de") else "en"]
+    return info, passed, total, period, language, WORDS["de" if language.lower().startswith("de") else "en"]
+
+
+def build(folder, today):
+    info, passed, total, period, language, w = wording(folder)
     show = w["format"].format
     page = (
         f'<!doctype html><html lang="{html.escape(language)}"><meta charset="utf-8"><title>{w["name"]}: {text(info["title"])}</title><style>{STYLE}</style>'
         f"{cover(info, w, show, passed, total, period, today)}{details(info, w, show, passed)}</html>")
     return page, f"{w['name'].lower().replace(' ', '-')}-{today}"
+
+
+def award(folder, today=None):
+    """After the last module: a picture and a text for a post, beside the learning record. Nothing before that."""
+    info, passed, total, period, _, w = wording(folder)
+    if len(passed) < total:
+        return []
+    today = today or date.today()
+    title = text(info["title"])
+    name = text(info.get("learner") or "")
+    target = folder / "exports"
+    target.mkdir(exist_ok=True)
+    post = target / "linkedin-post.txt"
+    plain = lambda markdown: html.unescape(re.sub(r"<[^>]+>", "", text(markdown)))  # noqa: E731
+    topics = "\n".join(f"- {re.sub(r'^M[0-9]+ ', '', plain(m['title']))}" for m in passed)
+    post.write_text(w["post"].format(plain(info["title"]), total, topics) + "\n", encoding="utf-8")
+    if not media.find_browser():
+        return [post]
+    pieces = "".join(f'<i style="left:{x}px;top:{y}px;transform:rotate({turn}deg);background:{colour}"></i>' for x, y, turn, colour in CONFETTI)
+    page = (
+        f'<!doctype html><meta charset="utf-8"><style>{STYLE}{BANNER}</style><div class="words"><div class="from">{LOGO}Become an Expert</div>'
+        f'<p class="state">{w["complete"]}</p><h1{" class=long" if len(info["title"]) > 34 else ""}>{title}</h1>' + (f'<p class="who">{name}</p>' if name else "") +
+        f'<p class="count">{w["all"].format(total)}</p><p class="short">{w["short"]}</p></div>'
+        f'<div class="sheet">{cover(info, w, w["format"].format, passed, total, period, today)}</div>{pieces}<div class="line"></div>')
+    banner = target / "course-completed.png"
+    with tempfile.TemporaryDirectory(prefix="course-export-") as temporary, media.Browser(1200, 627, 2) as browser:
+        source = Path(temporary) / "banner.html"
+        source.write_text(page, encoding="utf-8")
+        browser.open(source)
+        banner.write_bytes(browser.picture())
+    return [banner, post]
 
 
 def show_file(file):
@@ -266,21 +330,31 @@ def export(folder, today=None):
 def main(arguments):
     sys.stdout.reconfigure(encoding="utf-8")
     wants_open = "--open" in arguments
-    rest = [a for a in arguments if a != "--open"]
+    wants_share = "--share" in arguments
+    rest = [a for a in arguments if a not in ("--open", "--share")]
     if len(rest) > 1 or any(a.startswith("-") for a in rest):
         print(__doc__)
         return 2
     try:
         folder = Path(rest[0]).expanduser().resolve() if rest else active_folder()
         file = export(folder)
+        extras = award(folder)
     except c.Unusable as error:
         raise SystemExit(str(error)) from None
-    print(f"Written: {file}")
+    for written in [file, *extras]:
+        print(f"Written: {written}")
+    if extras:
+        print("Course completed.")
     bare = [m["nr"] for m in collect(folder)[1] if not ready(m)]
     if bare:
         print(f"Shown without practice and knowledge: {', '.join(bare)}. Write setting, confirmed and done or explains under record in course.json")
     if wants_open:
         show_file(file)
+    if wants_share:
+        if not extras:
+            raise SystemExit("The picture and text for a post come with the last passed module.")
+        show_file(file.parent)
+        webbrowser.open(LINKEDIN)  # nothing is sent along: the learner adds picture and text and posts it
     return 0
 
 
