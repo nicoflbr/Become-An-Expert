@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0
+
+- New logo: a spiral whose turns grow wider, like the time between two reviews, with the goal at its end. It replaces the bars in the plugin, on the learning record and on the picture for a completed course
+
 ## 0.11.0
 
 - What counts comes first: the pass criteria of all modules are written before any page or exercise, checked against what they could prove in the learning record, and shown with the outline
