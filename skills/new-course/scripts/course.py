@@ -50,6 +50,7 @@ WORD = re.compile(rf"(?:(?<!\w)[-\u2212])?\d+(?:[.,:]\d+)*|[{UNSPACED}]|[^\W\d_{
 PAGE_SECONDS, PAGE_BYTES, RETRY_SECONDS = 45, 30_000_000, 4
 VIDEO_SITES = {"youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com"}
 KEPT_DAYS = 28  # reviews run over 2 days, 1 week and 1 month
+LEVEL = re.compile(r"\b(expert\w*|proficien\w*|professional\w*|profi|senior|years of experience|jahre erfahrung)\b", re.I)
 FRESH_DAYS = 90  # older evidence is checked again before a module is taught
 SECOND = re.compile(r"<!--\s*course:second-check\b(.*?)-->", re.S)
 LAB_SECONDS = 120
@@ -117,6 +118,13 @@ def read_course(folder):
     helped = course.get("helped", {})
     if not (isinstance(helped, dict) and all(isinstance(x, str) and x.strip() for x in helped.values())):
         raise Unusable('course.json: helped must be like {"M01": "what was done with hints"}')
+    record = course.get("record", {})
+    if not (isinstance(record, dict) and all(
+        isinstance(x, dict) and all(isinstance(x.get(k, ""), str) for k in ("title", "topics", "setting", "confirmed"))
+        and all(x[k].strip() for k in ("title", "setting") if k in x)
+        and all(isinstance(x.get(k, []), list) and all(isinstance(a, str) and a.strip() for a in x.get(k, [])) for k in ("done", "explains"))
+        for x in record.values())):
+        raise Unusable('course.json: record must be like {"M01": {"topics": "Filters", "setting": "local database", "confirmed": "2027-01-06", "done": ["Repaired a query"], "explains": ["Why rows go missing"]}}')
     tests = course.get("tests", {})
     if not (isinstance(tests, dict) and all(
         isinstance(x, dict) and isinstance(x.get("run"), list) and x["run"] and all(isinstance(a, str) for a in x["run"])
@@ -601,7 +609,7 @@ def check_folder(folder):
     for nr in course.get("built", []):
         if nr not in modules:
             problems.append(f"course.json: built names {nr}, which does not exist")
-    for key in ("helped", "tests"):
+    for key in ("helped", "record", "tests"):
         for nr in course.get(key, {}):
             if nr not in modules:
                 problems.append(f"course.json: {key} names {nr}, which does not exist")
@@ -616,6 +624,27 @@ def check_folder(folder):
         for nr in skill["modules"]:
             if nr not in modules:
                 problems.append(f"course.json: skill {skill['name']} names {nr}, which does not exist")
+    record = course.get("record", {})
+    unworded = [nr for nr in passed if not (record.get(nr, {}).get("setting") and (record[nr].get("done") or record[nr].get("explains")))]
+    if unworded:
+        hints.append(f"passed, but record in course.json does not say yet where it was practised and what was shown: {', '.join(unworded)}")
+    held = {}
+    for nr, day, _ in journal(read(progress)) if progress.is_file() else ():
+        held.setdefault(nr, []).append(day)
+    for nr, entry in record.items():
+        if nr in modules and nr not in passed and (entry.get("done") or entry.get("explains")):
+            problems.append(f"course.json: record says what was done in {nr}, but {nr} is not passed")
+        if nr in passed and nr not in unworded:
+            day = iso_date(entry.get("confirmed", ""))
+            if day not in held.get(nr, []):
+                problems.append(f"course.json: record of {nr} needs confirmed, the date of a journal row on which all of it was shown")
+            elif day < max(held[nr]):
+                hints.append(f"{nr} has a newer journal row than confirmed in record: set the new date, or take out what was forgotten")
+        lines = [*entry.get("done", []), *entry.get("explains", [])]
+        if max(len(entry.get("done", [])), len(entry.get("explains", []))) > 3:
+            hints.append(f"record of {nr} is long, three lines each are enough")
+        if found := LEVEL.search(" ".join(lines)):
+            hints.append(f"record of {nr} claims a level: {found[0]}")
     if planned:
         hints.append(f"modules not written yet: {', '.join(planned)}")
     waiting = [nr for nr in modules if nr not in [*course.get("built", []), *planned]]

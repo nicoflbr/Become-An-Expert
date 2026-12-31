@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+
+- The learning record separates what you did in practice from what you can explain, and names where you practised: local lab, simulated or real. Pass criteria are gone from it, because nobody outside the course knows what "answers question 2 in two minutes" means
+- The tutor writes these words after a module is passed and compares every line with the journal and your files. Rules keep them from claiming more than happened: simulated stays simulated, hints are named, given and own tests are counted apart, and what the tutor could not see is marked
+- New: `record` in `course.json` holds them. `check` refuses claims for modules that are not passed, and notes missing words, claims of a level and reviews that are not entered yet
+- A forgotten review no longer looks like a newer confirmation: the date is the last day on which everything was shown, and what was forgotten is taken out
+- The period counts only passed modules, no longer those you just started
+- The first page names the modules passed so far. The goal of the course appears once the course is completed
+- The record says that it shows knowledge and practice, not job experience, that course and criteria were made with AI, and how many reviews are still open
+- Own work with a web address becomes a link
+
 ## 0.7.0
 
 - The learning record looks like a certificate: a first page with name, course, goal, modules passed, period, date and who assessed it, marked as interim record or course completed. The pages after it list every criterion and how it was assessed

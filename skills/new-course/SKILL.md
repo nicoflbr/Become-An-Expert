@@ -78,7 +78,7 @@ A lab is whatever lets the learner do the real thing in a safe place:
 | Craft, cooking, sport, music | instructions with a measurable result, a log, photos or recordings to compare |
 | Law, business, history, theory | invented case files, sources to weigh, decisions to defend |
 
-Run every lab yourself: the starter must fail its tests, the solution must pass, each planted fault must be findable. An exercise that is broken by accident costs the learner's trust. Name the tests in `course.json` under `tests`, then the script repeats this in a copy of the lab:
+Run every lab yourself: the starter must fail its tests, the solution must pass, each planted fault must be findable. An exercise that is broken by accident costs the learner's trust. Write the `topics` of each module under `record` in `course.json`, in the terms of the field. What the learner did and can explain is added by the tutor after passing, never in advance (rules in `references/course-format.md`). Name the tests under `tests`, then the script repeats this in a copy of the lab:
 
 ```
 python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" labs "<course folder>"

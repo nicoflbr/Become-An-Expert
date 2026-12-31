@@ -33,11 +33,40 @@ File names may be translated, except `course.json`. The panel and the script rea
   "built": ["M01", "M02"],
   "planned": ["M03"],
   "tests": { "M01": { "folder": "01-null", "run": ["python", "-m", "unittest"], "solution": "solution" } },
+  "record": { "M01": { "topics": "NULL, filters, counting", "setting": "local database with invented data", "confirmed": "2027-01-06", "done": ["Repaired three queries that dropped rows"], "explains": ["What a query returns when values are missing"] } },
   "skills": [{ "name": "SQL", "modules": ["M01", "M02", "M03"] }]
 }
 ```
 
-`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `goal` is one sentence and appears on the learning record. Only if the learner wants it, `learner` holds a name (without it the record has a line to write one on) and `works` a list of own work for that record. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, links to them are allowed, and they are never taught before they are written. `tests`, optional, says how the script can test a lab: `folder` inside the lab, the command as a list, and the folder with the solution inside `folder`. It works in a temporary copy without files that may hold secrets: first the starter, which must fail as long as the learner has not begun, then with the solution copied over it, which must pass. Labs without such tests are listed as checked by a person only. `helped`, optional, names what a passed module still owes, such as `{"M01": "the last query"}`: the tutor sets it, the learning record shows it. `skills`, optional, names what the learner can add to a profile once all listed modules are passed and kept, see credentials.md. The tutor adds `"offered": true` after asking.
+`id` is lower case with hyphens. `lab` is an absolute path or relative to the course, or `""` without a lab. `goal` is one sentence and appears on the learning record. Only if the learner wants it, `learner` holds a name (without it the record has a line to write one on) and `works` a list of own work for that record. `built` lists modules whose exercises are finished and tested. `planned`, optional, lists modules that are outlined but have no page yet: they need no page and no evidence, links to them are allowed, and they are never taught before they are written. `tests`, optional, says how the script can test a lab: `folder` inside the lab, the command as a list, and the folder with the solution inside `folder`. It works in a temporary copy without files that may hold secrets: first the starter, which must fail as long as the learner has not begun, then with the solution copied over it, which must pass. Labs without such tests are listed as checked by a person only. `helped`, optional, names what a passed module still owes, such as `{"M01": "the last query"}`: the tutor sets it, the learning record only says that parts were done with hints. `record` holds the words of the learning record per module, see below. `skills`, optional, names what the learner can add to a profile once all listed modules are passed and kept, see credentials.md. The tutor adds `"offered": true` after asking.
+
+### Words of the learning record
+
+People who do not know the course read them: a recruiter looks for terms, an expert asks "did you really do that, and where?". Every line has to survive that question.
+
+| Key | Holds | Written |
+|---|---|---|
+| `title` | a clearer name, only if the module name needs one | with the course |
+| `topics` | the terms of the field, one line | with the course |
+| `setting` | where it was practised: "local lab", "local tests against a simulated Azure", "own Azure subscription", "own kitchen", "written cases" | after passing |
+| `confirmed` | the date of the last journal row on which everything below was shown | after passing |
+| `done` | up to three things the learner made, measured, repaired or decided | after passing |
+| `explains` | up to three things they explained, as what follows "can explain" | after passing |
+
+- **Only what happened.** Take it from the journal and the files of the learner, not from the plan of the module. Skipped or open parts do not appear.
+- **Name the setting plainly.** Simulated, invented or local is never left out. "Wrote the network as code, tested locally" is true, "built a network in Azure" is not, as long as nothing was rolled out. Say what is missing if a reader would assume it: "not rolled out".
+- **Explained is not done.** Whoever only explained something gets it under `explains`. "Used", "secured" and "fixed" need an action that took place.
+- **Name the real thing.** A fault in a firewall rule is not "a DNS fault", because the module is about DNS.
+- **With hints** is written behind what was made with hints, and "mostly with hints" if that is what the journal says. If one of three faults was found alone, name the other two as well.
+- **Whose tests?** Tests that came with the lab and tests the learner wrote are counted apart: "15 given and 2 own tests passed". If the exercise already named the solution, say "given".
+- **What the tutor did not see** (taste, sound, pronunciation, a workpiece) is marked: "by own account", "judged from a photo", "from a recording".
+- **A result, not a test question.** "15 given and 2 own tests passed" behind a script says something. "Answers question 2 in two minutes" and names of functions from the lab do not.
+- **No level and no job experience:** no "expert", "proficient" or "professional".
+- **Theory is fine.** A module on history or law may have only `explains`. Never invent practice to fill `done`.
+
+**After a review:** everything still there, set `confirmed` to that day. Something forgotten: leave `confirmed` as it is, take the line out, and name the part under `helped` until the learner shows it alone again.
+
+The export shows these words only with a `setting`. `check` refuses them for a module that is not passed, and a `confirmed` without a journal row.
 
 ## Progress file
 

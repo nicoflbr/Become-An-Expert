@@ -2,9 +2,10 @@
 
     python export.py [--open] [course folder]      without a folder: the active course
 
-The first page looks like a certificate, the pages after it list the passed modules,
-their criteria and what was only done with hints (`helped` in course.json). Gaps,
-failed attempts, points and notes stay out. Without `learner` in course.json there is
+The first page looks like a certificate. The pages after it list the passed modules
+with their topics, where the learner practised, what they did and what they can explain
+(`record` in course.json), and which of them were partly done with hints (`helped`). Pass criteria, gaps, failed attempts,
+points and notes stay out. Without `learner` in course.json there is
 a line to write the name on. The result is a PDF in the course folder under exports/,
 or a web page if there is no Edge, Chrome or Chromium. Nothing is sent anywhere.
 """
@@ -27,26 +28,28 @@ WORDS = {
     "en": {
         "name": "Learning record", "partial": "Interim record", "complete": "Course completed", "learner": "Name",
         "has": "has passed {} of {} modules of the course", "has_all": "has passed all {1} modules of the course",
-        "modules": "Modules passed", "count": "{} of {}", "helped": "{} partly with hints", "period": "Period", "to": "to",
+        "modules": "Modules passed", "count": "{} of {}", "helped": "assessment partly with hints: {}", "period": "Period", "to": "to",
         "issued": "Issued", "by": "Assessed by", "tutor": "AI tutor", "format": "{:%Y-%m-%d}",
-        "details": "Modules and criteria", "when": "Passed when", "last": "last checked", "hints": "With hints, not yet shown alone",
-        "works": "Own work", "how": "How this was assessed",
-        "method": "Every module has fixed pass criteria. An AI tutor checked them with the learner, using exercises, questions and work results.",
-        "alone": "All criteria listed here were met without help.",
-        "some": "The criteria were met without help, except where hints are named.",
+        "details": "Practice and knowledge", "topics": "Topics", "setting": "Practised in", "done": "Done in practice", "explains": "Can explain", "last": "last confirmed", "hints": "Part of the assessment was only passed with hints so far.",
+        "passed": "Passed so far", "whole": "Course goal", "works": "Own work", "how": "How this was assessed",
+        "method": "The course and its pass criteria were made with AI. An AI tutor checked the criteria with exercises, questions and work results. This record shows knowledge and practice, not job experience.",
+        "alone": "All criteria were met without help, while hints were allowed during practice.",
+        "some": "The criteria were met without help, except where the module says otherwise. Hints were allowed during practice.",
+        "open": "A later review is still open for {} of {} passed modules.",
         "limits": "The learner created this record on their own computer. Nobody supervised the assessment or checked the learner's identity.",
         "note": "Self-directed study, assessed by an AI tutor. This is not a recognised certificate.",
     },
     "de": {
         "name": "Lernnachweis", "partial": "Zwischenstand", "complete": "Kurs abgeschlossen", "learner": "Name",
         "has": "hat {} von {} Modulen bestanden im Kurs", "has_all": "hat alle {1} Module bestanden im Kurs",
-        "modules": "Bestandene Module", "count": "{} von {}", "helped": "{} teils mit Hinweisen", "period": "Zeitraum", "to": "bis",
+        "modules": "Bestandene Module", "count": "{} von {}", "helped": "Prüfung teils mit Hinweisen: {}", "period": "Zeitraum", "to": "bis",
         "issued": "Ausgestellt am", "by": "Geprüft durch", "tutor": "KI-Tutor", "format": "{:%d.%m.%Y}",
-        "details": "Module und Kriterien", "when": "Bestanden, wenn", "last": "zuletzt geprüft", "hints": "Mit Hinweisen, noch nicht allein gezeigt",
-        "works": "Eigene Arbeiten", "how": "So wurde geprüft",
-        "method": "Jedes Modul hat feste Kriterien. Ein KI-Tutor hat sie mit Übungen, Fragen und Arbeitsergebnissen geprüft.",
-        "alone": "Alle hier genannten Kriterien waren ohne Hilfe erfüllt.",
-        "some": "Die Kriterien waren ohne Hilfe erfüllt, außer wo Hinweise genannt sind.",
+        "details": "Praxis und Kenntnisse", "topics": "Themen", "setting": "Umgebung", "done": "Praktisch umgesetzt", "explains": "Kann erklären", "last": "zuletzt bestätigt", "hints": "Ein Teil der Prüfung gelang bisher nur mit Hinweisen.",
+        "passed": "Bisher bestanden", "whole": "Kursziel", "works": "Eigene Arbeiten", "how": "So wurde geprüft",
+        "method": "Kurs und Kriterien sind mit KI erstellt. Ein KI-Tutor hat die Kriterien mit Übungen, Fragen und Arbeitsergebnissen geprüft. Der Nachweis zeigt Wissen und Übung, keine Berufserfahrung.",
+        "alone": "Alle Kriterien waren ohne Hilfe erfüllt, beim Üben waren Hinweise erlaubt.",
+        "some": "Die Kriterien waren ohne Hilfe erfüllt, außer wo es beim Modul anders steht. Beim Üben waren Hinweise erlaubt.",
+        "open": "Eine spätere Wiederholung steht noch aus bei {} von {} bestandenen Modulen.",
         "limits": "Der Nachweis wurde auf dem eigenen Computer der lernenden Person erstellt. Prüfungsaufsicht und Identitätsprüfung gab es nicht.",
         "note": "Selbstständig gelernt, geprüft von einem KI-Tutor. Dies ist kein anerkanntes Zertifikat.",
     },
@@ -63,7 +66,7 @@ LOGO = (
 )
 
 STYLE = """
-@page { size: A4 landscape; margin: 15mm 20mm }
+@page { size: A4 landscape; margin: 13mm 20mm }
 @page cover { margin: 0 }
 * { box-sizing: border-box; margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact }
 body { font: 10pt/1.5 "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif; color: #26332f; overflow-wrap: anywhere }
@@ -84,6 +87,7 @@ h1 { font-size: 21pt; color: #76530f; margin-bottom: 7mm }
 .award .title { font-size: 38pt; color: #1f3d36; margin: 2mm 0 3mm }
 .award .long { font-size: 26pt }
 .award .goal { max-width: 200mm; font-size: 12.5pt; color: #26332f }
+.award .many { font-size: 10.5pt }
 dl { display: flex; gap: 6mm; border-top: .3mm solid #b98a2e; padding-top: 4mm }
 dl div { flex: 1 }
 dl div.wide { flex: 1.5 }
@@ -95,14 +99,17 @@ dd small { display: block; font-size: 9pt; font-weight: 400; color: #7a4b00 }
 h2 { white-space: nowrap; font: 400 17pt/1.2 Georgia, Cambria, "Times New Roman", serif; color: #1f3d36 }
 .details header p { color: #52605b; text-align: right }
 .columns { columns: 2; column-gap: 12mm }
-section { break-inside: avoid; margin-bottom: 5mm }
-h3 { font-size: 10.5pt; color: #1f3d36; line-height: 1.35 }
-.last, .when { font-size: 8.5pt; color: #52605b }
+section { break-inside: avoid; margin-bottom: 4mm }
+h3 { font-size: 10.5pt; color: #1f3d36; line-height: 1.35; display: flex; justify-content: space-between; align-items: baseline; gap: 5mm }
+h3 span { font-weight: 400; white-space: nowrap }
+h3 span, .label { font-size: 8.5pt; color: #52605b }
+.topics { margin-top: .5mm }
+.label { margin-top: .8mm }
 ul { padding-left: 4.5mm }
 li::marker { color: #b98a2e }
-.hints { margin-top: 1mm; padding-left: 4.5mm; color: #7a4b00; font-size: 9pt }
+.hints { margin-top: 1mm; color: #7a4b00; font-size: 9pt }
 footer { break-inside: avoid; margin-top: 5mm; padding-top: 3mm; border-top: .3mm solid #b98a2e; font-size: 9pt; color: #52605b }
-footer a { color: #1f3d36 }
+a { color: #1f3d36 }
 @media screen { .details { max-width: 297mm; padding: 15mm 20mm } }
 """
 
@@ -113,6 +120,30 @@ def text(markdown):
     return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(plain))
 
 
+def work(markdown):
+    """One piece of own work. Web addresses, bare or as [name](address), become links and stay exactly as written."""
+    links = []
+
+    def keep(label, address):
+        links.append(f'<a href="{html.escape(address)}">{label}</a>')
+        return f"\0{len(links) - 1}\0"
+
+    def bare(found):
+        address = found[0].rstrip(".,;:!?")
+        while address.endswith(")") and address.count(")") > address.count("("):
+            address = address[:-1].rstrip(".,;:!?")
+        return keep(html.escape(address.split("://")[1]), address) + found[0][len(address):]
+
+    line = re.sub(r"\[([^\]]+)\]\((https?://(?:[^\s()]|\([^\s()]*\))+)\)", lambda m: keep(text(m[1]), m[2]), markdown)
+    line = text(re.sub(r"https?://[^\s<>\"\0]+", bare, line))
+    return re.sub(r"\0(\d+)\0", lambda m: links[int(m[1])], line)
+
+
+def ready(entry):
+    """Claims are only shown together with where they come from. The tutor writes them after the module is passed."""
+    return bool(entry.get("setting", "").strip() and (entry.get("done") or entry.get("explains")))
+
+
 def active_folder():
     data = c.load_registry()
     found = [x["path"] for x in data["courses"] if x["id"] == data["active"]]
@@ -121,35 +152,25 @@ def active_folder():
     return Path(found[0])
 
 
-def criteria(page):
-    """The pass criteria of a module page, continued lines joined."""
-    items = []
-    for line in (c.section(c.read(page), "pass") or "").splitlines():
-        if line.startswith("- "):
-            items.append(line[2:])
-        elif items and line.startswith("  ") and line.strip():
-            items[-1] += " " + line.strip()
-    return [text(i.rstrip(" ,;.")) for i in items]
-
-
 def collect(folder):
-    """What the record shows. Gaps and notes are never read into it, hints are."""
+    """What the record shows. Criteria, gaps and notes are never read into it, that there were hints is."""
     info = c.read_course(folder)
     progress = c.read(folder / info.get("progress", "progress.md"))
-    checked, ticks = {}, []
+    rows, ticks = {}, []
     for raw in progress.splitlines():
         found = c.MODULE.match(c.plain(raw))
         if found:
             ticks.append((found[1], f"{found[1]} {found[2]}", c.plain(raw)[3] in "xX"))
-    for nr, day, _ in c.journal(progress):
-        checked.setdefault(nr, []).append(day)
-    pages = {p.stem.split(" ")[0]: p for p in (folder / info.get("modules", "modules")).glob("M*.md")}
+    for nr, day, review in c.journal(progress):
+        rows.setdefault(nr, []).append((day, review))
+    record = info.get("record", {})
     passed = [
-        {"name": name, "last": max(checked.get(nr, []), default=None), "criteria": criteria(pages[nr]) if nr in pages else [],
-         "helped": info.get("helped", {}).get(nr)}
+        {"title": name, "topics": "", "done": [], "explains": [], **record.get(nr, {}), "nr": nr,
+         "last": c.iso_date(record.get(nr, {}).get("confirmed", "")),  # not the newest row: that may be a review that failed
+         "open": any(review for _, review in rows.get(nr, [])[-1:]), "helped": nr in info.get("helped", {})}
         for nr, name, ticked in ticks if ticked
     ]
-    days = [d for some in checked.values() for d in some]
+    days = [day for m in passed for day, _ in rows.get(m["nr"], [])]
     return info, passed, len(ticks), (min(days), max(days)) if days else None
 
 
@@ -165,30 +186,39 @@ def cover(info, w, show, passed, total, period, today):
         ("", w["issued"], show(today)),
         ("", w["by"], w["tutor"]),
     ]
+    names = ", ".join(text(m["title"]) for m in passed)
+    about = f"{w['whole']}: {goal}" if done and goal else "" if done else f"{w['passed']}: {names}"
+    many = " many" if len(about) > 220 else ""
     shown = "".join(f'<div class="{kind}"><dt>{k}</dt><dd>{v}</dd></div>' for kind, k, v in facts if v)
     return (
         f'<div class="cover"><div class="frame"><div class="brand">{LOGO}Become an Expert<span>{w["complete" if done else "partial"]}</span></div>'
         f'<div class="award"><h1>{w["name"]}</h1>{who}<p>{w["has_all" if done else "has"].format(len(passed), total)}</p>'
-        f'<p class="title{" long" if len(info["title"]) > 34 else ""}">{title}</p>' + (f'<p class="goal">{goal}</p>' if goal else "") + "</div>"
+        f'<p class="title{" long" if len(info["title"]) > 34 else ""}">{title}</p>' + (f'<p class="goal{many}">{about}</p>' if about else "") + "</div>"
         f"<dl>{shown}</dl>"
         f'<p class="note">{w["note"]}</p></div></div>')
 
 
 def details(info, w, show, passed):
-    """The pages after it: every passed module with its criteria, own work and how it was assessed."""
+    """The pages after it: every passed module with what was done and what the learner can explain, own work and how it was assessed."""
     def module(m):
-        last = f'<p class="last">{w["last"]} {show(m["last"])}</p>' if m["last"] else ""
-        shown = f'<p class="when">{w["when"]}</p><ul>{"".join(f"<li>{x}</li>" for x in m["criteria"])}</ul>' if m["criteria"] else ""
-        hints = f'<p class="hints">{w["hints"]}: {text(m["helped"])}</p>' if m["helped"] else ""
-        return f"<section><h3>{text(m['name'])}</h3>{last}{shown}{hints}</section>"
+        last = f'<span>{w["last"]} {show(m["last"])}</span>' if m["last"] else ""
+        topics = f'<p class="topics">{w["topics"]}: {text(m["topics"])}</p>' if m["topics"] else ""
+        claims = ""
+        if ready(m):
+            claims = f'<p class="topics">{w["setting"]}: {text(m["setting"])}</p>' + "".join(
+                f'<p class="label">{w[key]}</p><ul>{"".join(f"<li>{text(x)}</li>" for x in m[key])}</ul>' for key in ("done", "explains") if m[key])
+        hints = f'<p class="hints">{w["hints"]}</p>' if m["helped"] else ""
+        return f"<section><h3>{text(m['title'])}{last}</h3>{topics}{claims}{hints}</section>"
 
-    works = "".join(f"<li>{text(x)}</li>" for x in info.get("works", []))
+    works = "".join(f"<li>{work(x)}</li>" for x in info.get("works", []))
     own = f"<section><h3>{w['works']}</h3><ul>{works}</ul></section>" if works else ""
     who = " · ".join(x for x in (text(info.get("learner") or ""), text(info["title"])) if x)
     rule = w["some" if any(m["helped"] for m in passed) else "alone"]
+    waiting = sum(m["open"] for m in passed)
+    later = w["open"].format(waiting, len(passed)) if waiting else ""
     return (
         f'<div class="details"><header><h2>{w["details"]}</h2><p>{who}</p></header><div class="columns">{"".join(map(module, passed))}{own}</div>'
-        f"<footer><h3>{w['how']}</h3><p>{w['method']} {rule} {w['limits']}</p>"
+        f"<footer><h3>{w['how']}</h3><p>{w['method']} {rule} {later} {w['limits']}</p>"
         f'<p>Become an Expert, <a href="https://{PROJECT}">{PROJECT}</a></p></footer></div>')
 
 
@@ -240,10 +270,14 @@ def main(arguments):
         print(__doc__)
         return 2
     try:
-        file = export(Path(rest[0]).expanduser().resolve() if rest else active_folder())
+        folder = Path(rest[0]).expanduser().resolve() if rest else active_folder()
+        file = export(folder)
     except c.Unusable as error:
         raise SystemExit(str(error)) from None
     print(f"Written: {file}")
+    bare = [m["nr"] for m in collect(folder)[1] if not ready(m)]
+    if bare:
+        print(f"Shown without practice and knowledge: {', '.join(bare)}. Write setting, confirmed and done or explains under record in course.json")
     if wants_open:
         show_file(file)
     return 0

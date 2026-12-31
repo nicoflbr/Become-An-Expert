@@ -27,7 +27,7 @@ Asking an AI to explain something feels like learning. A week later little is le
 
 - **Proof you can check.** Claims are listed with their source and the exact wording. A script looks for the wording, a fresh reader checks whether it really proves the claim.
 - **You do it yourself.** Every topic gets a lab with planted faults: build, predict, break, repair.
-- **Passed means passed.** Two to four fixed criteria per module, met without help. What needed a hint is tested again on another day, with a new case, and the learning record names what is still owed.
+- **Passed means passed.** Two to four fixed criteria per module, met without help. What needed a hint is tested again on another day, with a new case, and the learning record says where parts were only done with hints.
 - **Made to stick.** Reviews after 2 days, 1 week and 1 month, always with a new case.
 - **It is yours.** A course is a folder of Markdown, readable anywhere, for example in Obsidian.
 
@@ -75,7 +75,7 @@ From the [example course on SQL](examples/sql-basics/start.md), two modules you 
 <td width="50%" valign="top"><img src="examples/sql-basics/media/m01-filter.png" alt="A picture from the example course: a filter has three answers, and only one of them keeps the row"><br><b>Pictures</b><br>One idea each, drawn where a picture shows more than words.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/record.png" alt="Learning record of the example course, laid out like a certificate: name, course, goal, one of two modules passed, period, date and who assessed it"><br><b>Learning record</b><br>A PDF laid out like a certificate, followed by every criterion you met and what was only done with hints. Useful for your manager or an application, but not a recognised certificate.</td>
+<td width="50%" valign="top"><img src="docs/images/record.png" alt="Learning record of the example course, laid out like a certificate: name, course, goal, one of two modules passed, period, date and who assessed it"><br><b>Learning record</b><br>A PDF laid out like a certificate, followed by what you did, where you practised it and what you can explain. It says where parts were only done with hints, and claims no job experience. Useful for your manager or an application, but not a recognised certificate.</td>
 <td width="50%" valign="top"><br><b>And in the folder</b>
 <ul>
 <li><a href="examples/sql-basics/modules/M01%20Missing%20values.md">A module</a>: goal, exercises, cheat sheet, pass criteria</li>
@@ -138,7 +138,7 @@ A learning session opens it by itself, `/course` does too.
 - Your level, named after your field
 - The next module and due reviews
 - All stages, with every module if you like
-- **Export what I can do** writes the learning record. Gaps, notes and points stay out. Your name appears only if you want it, otherwise there is a line to write it on
+- **Export what I can do** writes the learning record. Test questions, gaps, notes and points stay out. Your name appears only if you want it, otherwise there is a line to write it on
 
 Labels are in English or German. The course itself can be in any language.
 

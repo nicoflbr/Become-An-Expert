@@ -79,11 +79,11 @@ Judge each criterion on its own, there is no average:
 - **Help** is everything that narrows the answer: a hint, a leading question, "look at line 3 again", a choice of answers where the criterion asks to explain. Not help: repeating the task, clearing up an unclear question, and "anything to add?", if you ask it after right and wrong answers alike.
 - **An open criterion is tested again on the next day at the earliest**, with a new case. An answer right after the explanation shows that it was heard, not that it stayed. Practise it today as much as they like, and go on with other criteria or the next module meanwhile.
 - **Exercises done with hints** are fine for practice. If a criterion asks for the result, such as green tests, the learner does the part that needed the hint once more alone, on a small variation.
-- **Passed with a debt.** Did a module get its tick although a criterion was met with hints, for example before this rule existed? Leave the tick, and name the part under `helped` in `course.json`: `{"M06": "the port ranges in the test"}`. The learning record says so. Ask for exactly this part at the next review, and remove the entry once the learner has shown it alone.
+- **Passed with a debt.** Did a module get its tick although a criterion was met with hints, for example before this rule existed? Leave the tick, and name the part under `helped` in `course.json`: `{"M06": "the port ranges in the test"}`. The learning record then says that parts were done with hints. Ask for exactly this part at the next review, and remove the entry once the learner has shown it alone.
 - **Not by request.** If the learner wants the tick anyway, explain in one sentence why it waits. If they think you judged wrongly, check that properly.
 - **Write it down:** the gap column of the journal begins with the open criteria, and the review date is the day of the new test. Say at the end which criteria are met and which are open.
 
-**A review after passing:** remembered means the next, longer interval. Not remembered means the tick stays, but the intervals start again at 2 days.
+**A review after passing:** remembered means the next, longer interval. Not remembered means the tick stays, but the intervals start again at 2 days. Update `record` in `course.json` either way: a new `confirmed` date if everything was still there, otherwise take out the line that was forgotten and name it under `helped`.
 
 Save after every passed module, not only at the end.
 
@@ -95,7 +95,7 @@ Save after every passed module, not only at the end.
 python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" skills "<course folder>"
 ```
 
-For what it lists as `READY`, at most three at a time, ask once whether the learner wants to add it to LinkedIn or a CV. If yes, give the name of the skill and two sentences to copy, in the language of their profile, that say what they did and showed, taken from the pass criteria and their own work. No level such as "expert", no confidential details, nothing they did not show. The text says that this was self-study and claims no job experience. Link to https://www.linkedin.com/in/me/details/skills/ and let them add it themselves: LinkedIn suggests its own spelling while typing. **Never** change a profile for them, not even with a browser tool, because LinkedIn forbids automated activity and it is their account. Yes or no, set `"offered": true` for that skill in `course.json` and do not ask again.
+For what it lists as `READY`, at most three at a time, ask once whether the learner wants to add it to LinkedIn or a CV. If yes, give the name of the skill and two sentences to copy, in the language of their profile, that say what they did and showed, taken from `record` in `course.json` and their own work. No level such as "expert", no confidential details, nothing they did not show. The text says that this was self-study and claims no job experience. Link to https://www.linkedin.com/in/me/details/skills/ and let them add it themselves: LinkedIn suggests its own spelling while typing. **Never** change a profile for them, not even with a browser tool, because LinkedIn forbids automated activity and it is their account. Yes or no, set `"offered": true` for that skill in `course.json` and do not ask again.
 
 `WAITS` stays unmentioned unless they ask. Does the course name no skills? Add them by the rules in `../new-course/references/credentials.md`, then run it again.
 
@@ -109,7 +109,7 @@ The learner can export what they have shown so far, at any time after the first 
 python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/export.py" --open "<course folder>"
 ```
 
-The first page looks like a certificate, marked as interim record or course completed. The pages after it list passed modules with their criteria and what was only done with hints (`helped`), never gaps, notes or points. Without a name there is a line to write it on. Before the first export ask once whether a name and own work should appear, and write them to `learner` and `works` in `course.json`. Own work means things they really made, without confidential details. The record is only worth as much as your judgement, so never tick a module for the sake of it. Say what it is: good for a conversation, an application or their own overview, but no recognised certificate, and not something to list as one on LinkedIn.
+The first page looks like a certificate, marked as interim record or course completed. The pages after it say for each passed module where it was practised, what the learner did and what they can explain, and mention where parts were only done with hints (`helped`). Criteria, gaps, notes and points stay out. The words come from `record` in `course.json`. The button prints them as they stand, so they have to be right when you write them. A passed module without them gets them now, by the rules under "Words of the learning record" in `../new-course/references/course-format.md`. Without a name there is a line to write it on. Before the first export ask once whether a name and own work should appear, and write them to `learner` and `works` in `course.json`. Own work means things they really made, without confidential details, best with a public web address, which becomes a link. If they made the tool or the course themselves, say so there: a reader who finds out alone will think it was hidden. The record is only worth as much as your judgement, so never tick a module for the sake of it. Say what it is: good for a conversation, an application or their own overview, but no recognised certificate, and not something to list as one on LinkedIn.
 
 ## End
 
@@ -117,7 +117,7 @@ When the learner stops or a module is done:
 
 1. Remind them to clean up if something costs money or keeps running.
 2. Add a **new row** to the journal: date, module, done without help, gap, review on. Exactly five columns, in the date format the file already uses. Reviews after 2 days, 1 week, 1 month, sooner if it was shaky, and the next day for an open criterion. Nothing left to review: leave the last cell empty.
-3. Tick the module only if it is passed. Update the line with the next module.
+3. Tick the module only if it is passed. Update the line with the next module. Newly passed, or an open practical part done later, such as the rollout in a real cloud: write `setting`, `confirmed`, `done` and `explains` under `record` in `course.json`, by the rules in `../new-course/references/course-format.md`. Then read them as a sceptical expert in an interview: compare every line with the journal and the learner's files, and correct what claims more or less than that. Show the learner these lines.
 4. Learned how this learner learns best? Add it to that section of the progress file.
 5. Run the same script with `check` instead of `sources`: a damaged progress file would leave the panel empty.
 6. Say in two or three sentences what sits, what is missing, and when it goes on.

@@ -13,5 +13,16 @@
     "M01": { "run": ["python", "-m", "unittest", "test_m01"], "solution": "solution" },
     "M02": { "run": ["python", "-m", "unittest", "test_m02"], "solution": "solution" }
   },
+  "record": {
+    "M01": {
+      "topics": "NULL, filters, `IN` and `NOT IN`, counting with missing values",
+      "setting": "Local SQLite database with invented customers and orders",
+      "confirmed": "2026-12-30",
+      "explains": ["Why `NOT IN` can return nothing", "The difference between counting rows and counting existing values"]
+    },
+    "M02": {
+      "topics": "Joins, grouping, totals across several tables"
+    }
+  },
   "skills": [{ "name": "SQL joins and missing values", "modules": ["M01", "M02"] }]
 }
