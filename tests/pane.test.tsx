@@ -2,7 +2,7 @@ import { expect, mock, test } from 'claude-code/testing'
 
 import type { On } from 'claude-code'
 
-import { isoDate, levelFrom, parse } from '../hooks/progress'
+import { criteriaOf, isoDate, levelFrom, pageOf, parse } from '../hooks/progress'
 import { duration, when, wordsFor } from '../hooks/words'
 
 const PANE = {
@@ -183,6 +183,29 @@ test('a completed course is celebrated and can be shared', async ($, on) => {
   await ui.press({ key: 'export' })
   expect(ran[1]!.slice(2)).toEqual(['--open'])
   await ui.unmount()
+})
+
+test('the panel shows what counts in the next module', async ($, on) => {
+  const files = course()
+  const { clock } = engine(on, files)
+  await $.skill.prompt(LEARN)
+  await clock.advance(1)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ type: 'Text', text: /Passed when/ })).toBeUndefined()
+  files['/c/sql/modules/M02 Joins.md'] = '<!-- course:pass -->\n## Passed when\n\n- [x] you predict `count`,\n- [ ] you find a fault.\n\n<!-- course:sources -->\n- [ ] no'
+  await clock.advance(5000)
+  expect(await ui.find({ type: 'Text', text: /^✓ you predict count$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^○ you find a fault$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /○ no/ })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('module pages are found in both link styles', () => {
+  expect(pageOf(TEXT, 'M02', 'a/', 'modules')).toBe('a/modules/M02 Joins.md')
+  expect(pageOf(GERMAN, 'M02', '', 'Module')).toBe('Module/M02 Private Endpoint und DNS.md')
+  expect(pageOf(TEXT, 'M09', '', 'modules')).toBe('')
+  expect(criteriaOf('<!-- course:pass -->\n- plain')).toEqual([])
+  expect(criteriaOf('no marker')).toEqual([])
 })
 
 test('a closed panel reads nothing until it is opened again', async ($, on) => {

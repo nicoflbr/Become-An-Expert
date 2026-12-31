@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0
+
+- What counts comes first: the pass criteria of all modules are written before any page or exercise, checked against what they could prove in the learning record, and shown with the outline
+- Each pass criterion has a box and is ticked on its own, once met without help. The panel shows them for the next module
+- The check refuses a passed module with an open criterion, unless the open part is named under `helped`
+- Courses with plain bullets stay valid. The tutor adds the boxes when a module's turn comes
+
 ## 0.10.0
 
 - Completing a course is celebrated: after the last module the tutor congratulates you, opens the learning record by itself and shows a picture with your course. The panel says so too

@@ -90,10 +90,12 @@ The file is named like the module. Headings are free, hidden markers tell the sc
 | `<!-- course:goal -->` | what the learner can do afterwards, and why it matters |
 | `<!-- course:practice -->` | build, break, explain |
 | `<!-- course:reveal -->` | optional: cheat sheets and solutions, shown only after the exercise |
-| `<!-- course:pass -->` | two to four pass criteria as a list |
+| `<!-- course:pass -->` | two to four pass criteria, each as `- [ ]`, ticked one by one once met without help |
 | `<!-- course:sources -->` | links, each with `(checked YYYY-MM-DD)` |
 
 In `evidence.md`, below the table, `<!-- course:second-check 2026-12-30 M01-M04 M07 open=0 -->` says which modules a fresh reader has checked and how many findings are open. The sentence for people stands below it, see second-check.md.
+
+**Ticks on criteria** are set by the tutor only: `[x]` means met without help, on this criterion alone. A passed module has all of them ticked, except what is named under `helped`. Forgotten at a review: the box is emptied and the part goes under `helped`. Older pages with plain bullets stay valid, but nothing is tracked there.
 
 A section ends at the next marker. `<!-- course:extra -->` starts anything that belongs to none of them, such as notes after the pass criteria.
 
@@ -102,7 +104,7 @@ Folded solutions are written as `> [!note]- Solution` in Obsidian or `<details>`
 ## By hand, without Python
 
 - [ ] Every module in the progress file has a page and the other way round
-- [ ] Every page has the four required markers, two to four criteria and a dated source
+- [ ] Every page has the four required markers, two to four criteria with a box each and a dated source
 - [ ] Internal links lead somewhere, no `{{placeholder}}` is left
 - [ ] `evidence.md` has five columns and at least three proven claims per module, every source was opened and holds the quoted wording
 - [ ] The next module exists and is not passed yet, numbers are unique

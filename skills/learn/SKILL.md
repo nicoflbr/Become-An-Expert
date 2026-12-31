@@ -72,18 +72,19 @@ Judge each criterion on its own, there is no average:
 
 | Result | When | What follows |
 |---|---|---|
-| **met** | complete and right, without help | done, it is not asked again before the review |
+| **met** | complete and right, without help | tick its box on the module page at once, it is not asked again before the review |
 | **with help** | right, but only after a hint | open |
 | **not met** | wrong, or an essential part is missing | open |
 
 - **Help** is everything that narrows the answer: a hint, a leading question, "look at line 3 again", a choice of answers where the criterion asks to explain. Not help: repeating the task, clearing up an unclear question, and "anything to add?", if you ask it after right and wrong answers alike.
 - **An open criterion is tested again on the next day at the earliest**, with a new case. An answer right after the explanation shows that it was heard, not that it stayed. Practise it today as much as they like, and go on with other criteria or the next module meanwhile.
 - **Exercises done with hints** are fine for practice. If a criterion asks for the result, such as green tests, the learner does the part that needed the hint once more alone, on a small variation.
-- **Passed with a debt.** Did a module get its tick although a criterion was met with hints, for example before this rule existed? Leave the tick, and name the part under `helped` in `course.json`: `{"M06": "the port ranges in the test"}`. The learning record then says that parts were done with hints. Ask for exactly this part at the next review, and remove the entry once the learner has shown it alone.
+- **Passed with a debt.** Did a module get its tick although a criterion was met with hints, for example before this rule existed? Leave the tick of the module, leave the box of that criterion empty, and name the part under `helped` in `course.json`: `{"M06": "the port ranges in the test"}`. The learning record then says that parts were done with hints. Ask for exactly this part at the next review, and once the learner has shown it alone, tick the box and remove the entry.
 - **Not by request.** If the learner wants the tick anyway, explain in one sentence why it waits. If they think you judged wrongly, check that properly.
+- **The boxes are the state.** `- [x]` below the pass criteria means met without help, nothing else does. Read them at the start of a session, name what is ticked and what is open, and test only what is open. An older page has plain bullets? Give them boxes when the module's turn comes, and tick only what the journal proves.
 - **Write it down:** the gap column of the journal begins with the open criteria, and the review date is the day of the new test. Say at the end which criteria are met and which are open.
 
-**A review after passing:** remembered means the next, longer interval. Not remembered means the tick stays, but the intervals start again at 2 days. Update `record` in `course.json` either way: a new `confirmed` date if everything was still there, otherwise take out the line that was forgotten and name it under `helped`.
+**A review after passing:** remembered means the next, longer interval. Not remembered means the tick stays, but the intervals start again at 2 days. Update `record` in `course.json` either way: a new `confirmed` date if everything was still there, otherwise take out the line that was forgotten, empty the box of its criterion and name it under `helped`.
 
 Save after every passed module, not only at the end.
 

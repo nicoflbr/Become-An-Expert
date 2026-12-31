@@ -45,8 +45,8 @@ python -m unittest test_m01
 <!-- course:pass -->
 ## Passed when
 
-- you predict the result of three new queries with NULL correctly,
-- you explain why `NOT IN` returns nothing when the list holds a NULL and no match.
+- [x] you predict the result of three new queries with NULL correctly,
+- [x] you explain why `NOT IN` returns nothing when the list holds a NULL and no match.
 
 <!-- course:sources -->
 ## Sources

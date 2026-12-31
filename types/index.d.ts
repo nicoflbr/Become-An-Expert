@@ -4,6 +4,8 @@ export type Snapshot = {
   title: string
   language: string
   levels: string[]
+  /** Pass criteria of the next module, empty if its page has none with a box. */
+  criteria: { text: string; isMet: boolean }[]
   /** Local date, YYYY-MM-DD. */
   today: string
   problem: '' | 'no-course' | 'unreadable'

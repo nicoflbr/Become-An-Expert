@@ -59,7 +59,7 @@ If a research skill or subagents are available and permitted, use them for bread
 
 ## 3. Design
 
-Read `references/blueprint.md`. Draft stages, modules, order and pass criteria, then attack the draft as a sceptical expert would and revise it. Show the learner the outline in one compact table: stages, modules, what they can do afterwards, cost, optional certificates, what you added although they did not mention it and why, and what was left out on purpose. **Get their approval before building.** Changing an outline is cheap, changing twenty finished modules is not.
+Read `references/blueprint.md`. Draft stages, modules and order, then the pass criteria of every module, **before** any page or exercise exists. Attack the draft as a sceptical expert would and revise it. Show the learner the outline in one compact table: stages, modules, what they can do afterwards, what counts as passed, cost, optional certificates, what you added although they did not mention it and why, and what was left out on purpose. **Get their approval before building.** Changing an outline is cheap, changing twenty finished modules is not.
 
 ## 4. Build
 
@@ -67,7 +67,7 @@ Read `references/course-format.md` for files and structure, and start from `temp
 
 Write every module page completely, not only the first ones, and its rows in `evidence.md` at the same time: first the proof, then the sentence. Building everything at once keeps the course consistent. What goes out of date until a module's turn comes, the tutor checks again before teaching it.
 
-Read `references/media.md` for pictures, videos and speech. Build and test the labs stage by stage, starting with stage 1. Save the approved outline first: curriculum, progress file, `course.json`. If the work spans sessions, finish whole modules, stage by stage. Modules that are only outlined stand in `course.json` under `planned`, finished labs under `built`, so any session can continue. Once stage 1 is complete the learner may start. Tell them what is still planned.
+Read `references/media.md` for pictures, videos and speech. Build and test the labs stage by stage, starting with stage 1. Save the approved outline first: curriculum, progress file, `course.json` with the `topics` of every module, and the pass criteria. They stand on the module page, or in the curriculum below their stage as long as a module is only planned. Then build each exercise so that it leads to them. If the work spans sessions, finish whole modules, stage by stage. Modules that are only outlined stand in `course.json` under `planned`, finished labs under `built`, so any session can continue. Once stage 1 is complete the learner may start. Tell them what is still planned.
 
 A lab is whatever lets the learner do the real thing in a safe place:
 
@@ -78,7 +78,7 @@ A lab is whatever lets the learner do the real thing in a safe place:
 | Craft, cooking, sport, music | instructions with a measurable result, a log, photos or recordings to compare |
 | Law, business, history, theory | invented case files, sources to weigh, decisions to defend |
 
-Run every lab yourself: the starter must fail its tests, the solution must pass, each planted fault must be findable. An exercise that is broken by accident costs the learner's trust. Write the `topics` of each module under `record` in `course.json`, in the terms of the field and in English. Is the course in another language, add an English `title` per module and `title` and `goal` under `export`. What the learner did and can explain is added by the tutor after passing, never in advance (rules in `references/course-format.md`). Name the tests under `tests`, then the script repeats this in a copy of the lab:
+Run every lab yourself: the starter must fail its tests, the solution must pass, each planted fault must be findable. An exercise that is broken by accident costs the learner's trust. The `topics` of each module stand under `record` in `course.json`, in the terms of the field and in English. Is the course in another language, add an English `title` per module and `title` and `goal` under `export`. What the learner did and can explain is added by the tutor after passing, never in advance (rules in `references/course-format.md`). Name the tests under `tests`, then the script repeats this in a copy of the lab:
 
 ```
 python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" labs "<course folder>"

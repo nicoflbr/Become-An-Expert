@@ -154,6 +154,12 @@ def section(text, marker):
     return next((body for name, body in zip(parts[1::2], parts[2::2]) if name == marker), None)
 
 
+def pass_criteria(text):
+    """[(box, words)]: the box holds a blank or an x, and is None in courses made before criteria had one."""
+    found = re.findall(r"^- *(?:\[([ xX])\](?: +|$))?(.*)$", section(text, "pass") or "", re.M)
+    return [(box.lower() or None, words.strip()) for box, words in found]
+
+
 def lab_path(folder, course):
     lab = course.get("lab") or ""
     return (folder / lab).resolve() if lab else None
@@ -524,9 +530,11 @@ def check_module(name, text, problems):
             problems.append(f"{name}: marker course:{marker} is missing")
         elif marker in ("goal", "practice") and not words(re.sub(r"^#.*$|<!--.*?-->", "", section(text, marker), flags=re.M)):
             problems.append(f"{name}: section course:{marker} is empty")
-    criteria = re.findall(r"^- *(.*)$", section(text, "pass") or "", re.M)
-    if not all(c.strip() for c in criteria):
+    criteria = pass_criteria(text)
+    if not all(words for _, words in criteria):
         problems.append(f"{name}: a pass criterion is empty")
+    if len({box is None for box, _ in criteria}) > 1:
+        problems.append(f"{name}: give every pass criterion a box `- [ ]`, or none")
     if section(text, "pass") is not None and not 2 <= len(criteria) <= 4:
         problems.append(f"{name}: needs 2 to 4 pass criteria, has {len(criteria)}")
     sources = section(text, "sources")
@@ -602,6 +610,12 @@ def check_folder(folder):
         if name not in modules.values():
             problems.append(f"{name}: page is not listed in the progress file")
         check_module(name, read(page), problems)
+    for nr, name in modules.items():
+        boxes = [box for box, _ in pass_criteria(read(pages[name])) if box] if name in pages else []
+        if nr in passed and " " in boxes and nr not in course.get("helped", {}):
+            problems.append(f"{name}: passed, but a pass criterion is not ticked. Tick what was met without help, or name what is owed under helped in course.json")
+        if boxes and nr not in passed and " " not in boxes:
+            hints.append(f"{name}: every pass criterion is ticked, but the module is not")
 
     for page in folder.rglob("*.md"):
         text = read(page)

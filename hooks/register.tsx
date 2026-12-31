@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
 import type { Snapshot } from '../types'
-import { parse } from './progress'
+import { criteriaOf, pageOf, parse } from './progress'
 import type { Module } from './progress'
 import { duration, when, wordsFor } from './words'
 
@@ -10,15 +10,15 @@ const PANE = 'become-an-expert'
 // A sentence of skills/learn/SKILL.md. It marks a resumed learning session.
 const TUTOR = /tutor for a Become-An-Expert course/i
 
-const EMPTY: Snapshot = { text: '', title: '', language: '', levels: [], today: '', problem: '' }
-const snapshot = atom({ plugin: 'become-an-expert', key: 'snapshot' } as const, EMPTY, { shape: 'snapshot-1' })
+const EMPTY: Snapshot = { text: '', title: '', language: '', levels: [], criteria: [], today: '', problem: '' }
+const snapshot = atom({ plugin: 'become-an-expert', key: 'snapshot' } as const, EMPTY, { shape: 'snapshot-2' })
 const details = atom({ plugin: 'become-an-expert', key: 'details' } as const, false)
 const minutes = atom({ plugin: 'become-an-expert', key: 'minutes' } as const, 0)
 const exported = atom({ plugin: 'become-an-expert', key: 'exported' } as const, '' as '' | 'running' | 'done' | 'shared' | 'failed')
 const open = atom({ plugin: 'become-an-expert', key: 'open' } as const, false)
 
 type Registry = { active?: string; courses?: { id: string; path: string }[] }
-type Course = { title?: string; language?: string; progress?: string; levels?: string[] }
+type Course = { title?: string; language?: string; progress?: string; modules?: string; levels?: string[] }
 
 /** The active course, from ~/.become-an-expert/courses.json and the course's own course.json. */
 async function load($: EngineInterface): Promise<Omit<Snapshot, 'today'>> {
@@ -33,12 +33,27 @@ async function load($: EngineInterface): Promise<Omit<Snapshot, 'today'>> {
   const entry = registry.courses?.find(c => c.id === registry.active) ?? registry.courses?.[0]
   if (!entry) return { ...EMPTY, problem: 'no-course' }
   const course = JSON.parse(await $.fs.read(`${entry.path}/course.json`)) as Course
+  const progress = course.progress ?? 'progress.md'
+  const text = await $.fs.read(`${entry.path}/${progress}`)
   return {
-    text: await $.fs.read(`${entry.path}/${course.progress ?? 'progress.md'}`),
+    text,
+    criteria: await criteria($, entry.path, text, progress, course.modules ?? 'modules'),
     title: course.title ?? '',
     language: course.language ?? '',
     levels: course.levels ?? [],
     problem: '',
+  }
+}
+
+/** What counts in the next module, and what of it is met. A page that cannot be read leaves the rest of the panel alone. */
+async function criteria($: EngineInterface, folder: string, text: string, progress: string, modules: string) {
+  const nr = parse(text, '').next.split(' ')[0]!
+  if (nr === '') return []
+  try {
+    const page = pageOf(text, nr, progress.slice(0, progress.lastIndexOf('/') + 1), modules)
+    return page === '' ? [] : criteriaOf(await $.fs.read(`${folder}/${page}`))
+  } catch {
+    return []
   }
 }
 
@@ -195,6 +210,10 @@ export const register: Register = on => {
           <Box flexDirection="column">
             <Text dimColor size="footnote">{w.next}</Text>
             <Text weight="semibold">{p.next}</Text>
+            {s.criteria.length > 0 && <Text dimColor size="footnote">{w.passedWhen}</Text>}
+            {s.criteria.map(c => (
+              <Text size="footnote" dimColor={!c.isMet} color={c.isMet ? 'success' : undefined}>{`${c.isMet ? '✓' : '○'} ${c.text}`}</Text>
+            ))}
           </Box>
         )}
 

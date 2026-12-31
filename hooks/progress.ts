@@ -31,6 +31,27 @@ const plain = (s: string) =>
     .replace(/\[([^\]]+)\]\((?:<[^>]*>|[^)]*)\)/g, '$1')
     .trim()
 
+/** Path of a module's page, relative to the folder of the progress file or, for [[Page]], inside the module folder. */
+export function pageOf(text: string, nr: string, progressFolder: string, moduleFolder: string): string {
+  const line = text.split(/\r?\n/).find(l => /^- \[[ xX]\] /.test(l) && plain(l).slice(6).startsWith(`${nr} `)) ?? ''
+  const wiki = line.match(/\[\[([^\]|#]+)/)
+  if (wiki) return `${moduleFolder}/${wiki[1]!.trim().split('/').at(-1)}.md`
+  const link = line.match(/\]\((?:<([^>]*)>|([^)]*))\)/)
+  const target = link?.[1] ?? link?.[2] ?? ''
+  return target === '' ? '' : `${progressFolder}${decodeURIComponent(target)}`
+}
+
+/** The pass criteria that have a box. Older pages have plain bullets, there is no state to show. */
+export function criteriaOf(page: string): { text: string; isMet: boolean }[] {
+  const parts = page.split(/<!--\s*course:([a-z]+)\s*-->/)
+  const section = parts[parts.indexOf('pass') + 1]
+  if (!parts.includes('pass') || section === undefined) return []
+  return [...section.matchAll(/^- \[([ xX])\] +(.+?)[\s,;.]*$/gm)].map(m => ({
+    text: plain(m[2]!).replace(/\*\*|`/g, ''),
+    isMet: m[1] !== ' ',
+  }))
+}
+
 /** 2027-01-06 or 06.01.2027, as YYYY-MM-DD. Empty if there is no date. */
 export function isoDate(s: string): string {
   const iso = s.match(/\b(\d{4})-(\d{2})-(\d{2})\b/)

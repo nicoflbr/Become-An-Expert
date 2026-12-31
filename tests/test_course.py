@@ -44,6 +44,19 @@ class Check(Case):
     def test_example_is_fine(self):
         self.assertEqual(course.check(EXAMPLE)[0], [])
 
+    def test_criteria_are_ticked_one_by_one(self):
+        first, second = (f"modules/{name}.md" for name in ("M01 Missing values", "M02 Joins that lie"))
+        self.change(first, "- [x] you explain", "- [ ] you explain")
+        self.assertProblem("M01 Missing values: passed, but a pass criterion is not ticked")
+        self.change("course.json", '"lab": "lab"', '"lab": "lab", "helped": {"M01": "NOT IN"}')
+        self.assertEqual(course.check(self.folder)[0], [])
+        self.change(second, "- [ ] you", "- [x] you")
+        self.assertTrue(any("every pass criterion is ticked" in h for h in course.check(self.folder)[1]))
+        self.change(second, "- [x] you defend", "- you defend")
+        self.assertProblem("give every pass criterion a box")
+        self.change(second, "- [x] you", "- you")
+        self.assertEqual(course.check(self.folder)[0], [], "older courses have plain bullets")
+
     def test_notes_what_the_record_still_needs_in_english(self):
         self.change("course.json", '"language": "en"', '"language": "de"')
         self.assertTrue(any("still to translate in course.json (export, record): title, goal, M01, M02" in h for h in course.check(self.folder)[1]))
@@ -135,6 +148,7 @@ class Check(Case):
 
     def test_open_credentials_do_not_need_a_next_module(self):
         self.change("progress.md", "- [ ] [M02", "- [x] [M02")
+        self.change("modules/M02 Joins that lie.md", "- [ ] you", "- [x] you")
         self.change("progress.md", "**Next:**", "Done")
         self.change("progress.md", "Reviews after", "| 2026-12-30 | M02 Joins | b | | 2027-01-01 |\n\nReviews after")
         self.change("progress.md", "## Journal", "- [ ] Some certificate, provider\n\n## Journal")
@@ -218,6 +232,7 @@ class Skills(Case):
     def test_a_tick_without_journal_is_not_enough(self):
         self.set_skills({"name": "SQL", "modules": ["M02"]})
         self.change("progress.md", "- [ ] [M02", "- [x] [M02")
+        self.change("modules/M02 Joins that lie.md", "- [ ] you", "- [x] you")
         self.assertIn("not checked again", self.missing()[0][0])
 
     def test_command(self):

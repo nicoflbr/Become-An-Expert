@@ -7,6 +7,16 @@
 3. **Derive the modules.** What must sit before that case works? Each module is one ability, not one chapter of a book.
 4. **Order them.** By dependency first, then by usefulness. The first module gives a real result.
 
+## First what counts, then the course
+
+Like tests before code: once the modules stand, write `topics` and pass criteria for **all** of them, before any page or exercise. Then attack them:
+
+- **Is it worth showing?** Say for each criterion the line it could lead to in the learning record, such as "found a planted join fault without help". Nothing comes to mind that a practitioner would respect? Then it tests recall or trivia: replace it. This line is only a probe. Do not save it, because the record holds what happened, never what was planned.
+- **Do they add up?** All criteria together must cover the goal and the final case. What the final case needs and no criterion tests is a gap.
+- **Does every exercise serve one?** Exercises are derived from the criteria. One that prepares for none is left out, a criterion that no exercise prepares for gets one.
+
+Later the exercise bends to the criterion, not the other way round. If a criterion proves impossible or wrong while building, change it openly, never quietly to something easier. Once the learner has begun the module it stays, unless it is wrong.
+
 ## Stages
 
 | Stage | Question it answers | Typical exercise |

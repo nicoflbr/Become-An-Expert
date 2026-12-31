@@ -28,8 +28,8 @@
 <!-- course:pass -->
 ## Passed when
 
-- you {{observable, without help}}
-- you {{observable, without help}}
+- [ ] you {{observable, without help}}
+- [ ] you {{observable, without help}}
 
 <!-- course:sources -->
 ## Sources

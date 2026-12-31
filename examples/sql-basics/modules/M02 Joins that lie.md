@@ -34,9 +34,9 @@ python -m unittest test_m02
 <!-- course:pass -->
 ## Passed when
 
-- you predict the row count of a new join before running it,
-- you find a planted join fault within 15 minutes,
-- you defend your decision note against two questions.
+- [ ] you predict the row count of a new join before running it,
+- [ ] you find a planted join fault within 15 minutes,
+- [ ] you defend your decision note against two questions.
 
 <!-- course:sources -->
 ## Sources

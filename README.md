@@ -28,7 +28,7 @@ Asking an AI to explain something feels like learning. A week later little is le
 <td width="50%" valign="top"><b>🛠️ You do it yourself</b><br>Every topic gets a lab with planted faults: build, predict, break, repair. The tutor gives hints, not solutions.</td>
 </tr>
 <tr>
-<td valign="top"><b>✅ Passed means passed</b><br>Two to four fixed criteria per module, met without help. What needed a hint is tested again on another day.</td>
+<td valign="top"><b>✅ Passed means passed</b><br>Two to four criteria per module, fixed before the exercises are built and ticked one by one, without help. What needed a hint is tested again on another day.</td>
 <td valign="top"><b>🔁 Made to stick</b><br>Reviews after 2 days, 1 week and 1 month, always with a new case instead of the old question.</td>
 </tr>
 <tr>
@@ -89,7 +89,7 @@ Each module follows the same path:
 | **Build** | do it yourself and predict every result first |
 | **Break** | find planted faults, because experts are recognised by how they search |
 | **Explain** | tell it from memory and defend a decision |
-| **Pass** | two to four fixed criteria, visible from the start |
+| **Pass** | two to four fixed criteria, written before the exercises and ticked one by one |
 
 ### See a real one
 
@@ -162,7 +162,7 @@ One click in the panel writes a PDF with this first page. The pages after it say
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
-  <img align="right" src="docs/images/panel-light.png" alt="The panel, compact and with all modules: session time, level, next module, reviews and stages" width="400">
+  <img align="right" src="docs/images/panel-light.png" alt="The panel, compact and with all modules: session time, level, next module with its pass criteria, reviews and stages" width="400">
 </picture>
 
 A learning session opens it by itself, `/course` does too.
