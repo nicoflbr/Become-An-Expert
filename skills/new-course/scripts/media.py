@@ -129,6 +129,10 @@ def silence(seconds):
 # ---------------------------------------------------------------- browser
 
 
+class NoStart(SystemExit):
+    """There is a browser, but it cannot be used here, for example under rules of a company."""
+
+
 class Browser:
     """A headless browser, spoken to over its DevTools socket."""
 
@@ -166,7 +170,7 @@ class Browser:
                 break
             except (OSError, ValueError, IndexError, StopIteration):
                 if time.monotonic() > end:
-                    raise SystemExit("The browser did not start.") from None
+                    raise NoStart("The browser did not start.") from None
                 time.sleep(0.1)
         self.socket = socket.create_connection(("127.0.0.1", port), timeout=60)
         key = base64.b64encode(os.urandom(16)).decode()

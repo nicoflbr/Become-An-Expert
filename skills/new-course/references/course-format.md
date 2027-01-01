@@ -17,6 +17,17 @@
 
 File names may be translated, except `course.json`. The panel and the script read **structure, never words**, so keep the structure exactly.
 
+## What stays the same
+
+Courses live for years, so an update of the plugin never breaks one. Within format 1:
+
+- Files, keys, markers and columns keep their meaning. Nothing that was valid becomes an error, and nothing a course needs is added: new keys are optional.
+- Unknown keys and markers are ignored and stay in the file. Never delete one you do not know.
+- Progress file and journal are the learner's work. No update rewrites them.
+- A change that cannot keep this becomes format 2. The plugin then still reads format 1, or converts a copy after asking.
+
+`tests/courses/format-1-first` is a course from the first version with evidence. Its picture and video are placeholders. It has to pass every check unchanged.
+
 ## course.json
 
 ```json

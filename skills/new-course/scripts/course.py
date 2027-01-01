@@ -605,7 +605,10 @@ def check_folder(folder):
     for key in ("id", "title", "language"):
         if not course.get(key):
             problems.append(f"course.json: {key} is missing")
-    if course.get("format") != 1:
+    made_for = course.get("format")
+    if isinstance(made_for, int) and made_for > 1:
+        problems.append(f"course.json: format {made_for} needs a newer version of this plugin, update it")
+    elif made_for != 1:
         problems.append("course.json: format must be 1")
     if course.get("id") and not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", course["id"]):
         problems.append("course.json: id must be lower case with hyphens")

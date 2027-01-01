@@ -194,6 +194,26 @@ class Check(Case):
         self.assertProblem("placeholder")
 
 
+class Format(unittest.TestCase):
+    """Courses of format 1 stay usable, see "What stays the same" in course-format.md. Never change the course to make this pass."""
+    FIRST = ROOT / "tests/courses/format-1-first"
+
+    def test_the_first_course_is_still_valid(self):
+        self.assertEqual(course.check(self.FIRST)[0], [])
+        self.assertEqual(course.skill_states(self.FIRST), [])
+
+    def test_unknown_keys_and_a_newer_format(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary) / "course"
+            shutil.copytree(self.FIRST, folder)
+            file = folder / "course.json"
+            old = json.loads(file.read_text(encoding="utf-8"))
+            file.write_text(json.dumps(old | {"works": ["x"], "from_the_future": {"a": 1}}), encoding="utf-8")
+            self.assertEqual(course.check(folder)[0], [])
+            file.write_text(json.dumps(old | {"format": 2}), encoding="utf-8")
+            self.assertTrue(any("needs a newer version" in p for p in course.check(folder)[0]))
+
+
 class Skills(Case):
     LAST = "| 2026-12-30 | [M01 Missing values](<modules/M01 Missing values.md>) | Passed: explained `NOT IN` on a new case | | 2027-01-06 |"
 

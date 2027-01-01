@@ -134,6 +134,18 @@ class Export(unittest.TestCase):
         with mock.patch.object(export.media, "find_browser", return_value=None):
             self.assertEqual(export.export(self.folder, DAY).suffix, ".html")
 
+    def test_a_browser_that_does_not_start(self):
+        file = self.folder / "progress.md"
+        file.write_text(file.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
+        with mock.patch.object(export.media, "find_browser", return_value="browser"), \
+                mock.patch.object(export.media, "Browser", side_effect=export.media.NoStart("no")):
+            self.assertEqual(export.export(self.folder, DAY).suffix, ".html")
+            self.assertEqual([f.name for f in export.award(self.folder, DAY)], ["linkedin-post.txt"])
+
+    def test_a_course_of_the_first_format(self):
+        page, _ = export.build(ROOT / "tests/courses/format-1-first", DAY)
+        self.assertIn("has passed 1 of 2 modules", page)
+
     @unittest.skipUnless(export.media.find_browser(), "no browser")
     def test_pdf(self):
         self.assertTrue(export.export(self.folder, DAY).read_bytes().startswith(b"%PDF"))

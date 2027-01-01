@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1
+
+- The course format is settled: an update never breaks a course of format 1. The rules are in `course-format.md`, and a course from the first version with evidence is part of the tests
+- A browser that is installed but cannot start no longer stops the export: the learning record is saved as a web page instead
+- A course made for a newer format says that the plugin needs an update
+
 ## 0.14.0
 
 - Reviews no longer pile up: a session starts with at most three short cases, shaky and overdue ones first, and related modules are combined in one case. The rest stays due. `menu` lists them in that order and says what is not passed yet or was partly done with hints

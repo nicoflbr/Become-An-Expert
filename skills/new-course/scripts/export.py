@@ -277,11 +277,14 @@ def award(folder, today=None):
         f'<p class="count">{w["all"].format(total)}</p><p class="short">{w["short"]}</p></div>'
         f'<div class="sheet">{cover(info, w, w["format"].format, passed, total, period, today)}</div>{pieces}<div class="line"></div>')
     banner = target / "course-completed.png"
-    with tempfile.TemporaryDirectory(prefix="course-export-") as temporary, media.Browser(1200, 627, 2) as browser:
-        source = Path(temporary) / "banner.html"
-        source.write_text(page, encoding="utf-8")
-        browser.open(source)
-        banner.write_bytes(browser.picture())
+    try:
+        with tempfile.TemporaryDirectory(prefix="course-export-") as temporary, media.Browser(1200, 627, 2) as browser:
+            source = Path(temporary) / "banner.html"
+            source.write_text(page, encoding="utf-8")
+            browser.open(source)
+            banner.write_bytes(browser.picture())
+    except media.NoStart:
+        return [post]
     return [banner, post]
 
 
@@ -300,11 +303,16 @@ def export(folder, today=None):
         target = target.with_suffix(".html")
         target.write_text(page, encoding="utf-8")
         return target
-    with tempfile.TemporaryDirectory(prefix="course-export-") as temporary, media.Browser(1123, 794) as browser:
-        source = Path(temporary) / "record.html"
-        source.write_text(page, encoding="utf-8")
-        browser.open(source)
-        pdf = browser.call("Page.printToPDF", printBackground=True, preferCSSPageSize=True)["data"]
+    try:
+        with tempfile.TemporaryDirectory(prefix="course-export-") as temporary, media.Browser(1123, 794) as browser:
+            source = Path(temporary) / "record.html"
+            source.write_text(page, encoding="utf-8")
+            browser.open(source)
+            pdf = browser.call("Page.printToPDF", printBackground=True, preferCSSPageSize=True)["data"]
+    except media.NoStart:
+        target = target.with_suffix(".html")
+        target.write_text(page, encoding="utf-8")
+        return target
     try:
         target.write_bytes(base64.b64decode(pdf))
     except PermissionError:
