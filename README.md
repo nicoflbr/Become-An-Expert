@@ -77,7 +77,7 @@ The desktop app on the same computer uses the plugin too, in new local sessions.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/flow-dark.png">
-  <img src="docs/images/flow-light.png" alt="From goal to course: goal, research, outline, build, check. Nothing is built before you approve the outline. Then you learn, with reviews after 2 days, 1 week and 1 month">
+  <img src="docs/images/flow-light.png" alt="From goal to course: goal, research, outline, build, check. Nothing is built before you approve the outline. Then you learn, with reviews after 2 days, 1 week and 1 month, and late checks after 3 and 9 months">
 </picture>
 
 Each module follows the same path:
@@ -162,7 +162,7 @@ One click in the panel writes a PDF with this first page. The pages after it say
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/panel-dark.png">
-  <img align="right" src="docs/images/panel-light.png" alt="The panel, compact and with all modules: session time, level, next module with its pass criteria, reviews and stages" width="400">
+  <img align="right" src="docs/images/panel-light.png" alt="The panel, compact and with all modules: session time, level, next module with its pass criteria, reviews, what is due in another course, and stages" width="400">
 </picture>
 
 A learning session opens it by itself, `/course` does too.
