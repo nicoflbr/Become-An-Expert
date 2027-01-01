@@ -10,8 +10,8 @@ const PANE = 'become-an-expert'
 // A sentence of skills/learn/SKILL.md. It marks a resumed learning session.
 const TUTOR = /tutor for a Become-An-Expert course/i
 
-const EMPTY: Snapshot = { text: '', title: '', language: '', levels: [], criteria: [], today: '', problem: '' }
-const snapshot = atom({ plugin: 'become-an-expert', key: 'snapshot' } as const, EMPTY, { shape: 'snapshot-2' })
+const EMPTY: Snapshot = { text: '', title: '', language: '', levels: [], criteria: [], others: [], today: '', problem: '' }
+const snapshot = atom({ plugin: 'become-an-expert', key: 'snapshot' } as const, EMPTY, { shape: 'snapshot-3' })
 const details = atom({ plugin: 'become-an-expert', key: 'details' } as const, false)
 const minutes = atom({ plugin: 'become-an-expert', key: 'minutes' } as const, 0)
 const exported = atom({ plugin: 'become-an-expert', key: 'exported' } as const, '' as '' | 'running' | 'done' | 'shared' | 'failed')
@@ -21,7 +21,7 @@ type Registry = { active?: string; courses?: { id: string; path: string }[] }
 type Course = { title?: string; language?: string; progress?: string; modules?: string; levels?: string[] }
 
 /** The active course, from ~/.become-an-expert/courses.json and the course's own course.json. */
-async function load($: EngineInterface): Promise<Omit<Snapshot, 'today'>> {
+async function load($: EngineInterface, today: string): Promise<Omit<Snapshot, 'today'>> {
   // USERPROFILE first: on Windows a shell may set HOME elsewhere, and course.py uses USERPROFILE too.
   const home = (await $.env.get('USERPROFILE')) ?? (await $.env.get('HOME')) ?? ''
   let registry: Registry
@@ -38,11 +38,28 @@ async function load($: EngineInterface): Promise<Omit<Snapshot, 'today'>> {
   return {
     text,
     criteria: await criteria($, entry.path, text, progress, course.modules ?? 'modules'),
+    others: await dueElsewhere($, (registry.courses ?? []).filter(c => c !== entry), today),
     title: course.title ?? '',
     language: course.language ?? '',
     levels: course.levels ?? [],
     problem: '',
   }
+}
+
+/** What is due in the other courses. One that cannot be read is left out, the tutor's menu names it. */
+async function dueElsewhere($: EngineInterface, courses: { id: string; path: string }[], today: string) {
+  const all = await Promise.all(
+    courses.map(async ({ id, path }) => {
+      try {
+        const course = JSON.parse(await $.fs.read(`${path}/course.json`)) as Course
+        const text = await $.fs.read(`${path}/${course.progress ?? 'progress.md'}`)
+        return { title: course.title ?? id, due: parse(text, today).reviews.filter(r => r.due).length }
+      } catch {
+        return { title: id, due: 0 }
+      }
+    }),
+  )
+  return all.filter(c => c.due > 0)
 }
 
 /** What counts in the next module, and what of it is met. A page that cannot be read leaves the rest of the panel alone. */
@@ -69,7 +86,7 @@ async function refresh($: EngineInterface) {
   const before = await read($, snapshot)
   let after: Snapshot
   try {
-    after = { ...(await load($)), today }
+    after = { ...(await load($, today)), today }
   } catch {
     // Keep the last good state: sync tools lock files for a moment.
     after = { ...before, today, problem: 'unreadable' }
@@ -224,6 +241,18 @@ export const register: Register = on => {
               <Box justifyContent="space-between" gap={1}>
                 <Text>{r.module}</Text>
                 <Text dimColor={!r.due} color={r.due ? 'warning' : undefined} tabular>{when(r.iso, s.today, w)}</Text>
+              </Box>
+            ))}
+          </Box>
+        )}
+
+        {s.others.length > 0 && (
+          <Box flexDirection="column">
+            <Text dimColor size="footnote">{w.alsoDue}</Text>
+            {s.others.map(c => (
+              <Box justifyContent="space-between" gap={1}>
+                <Text>{c.title}</Text>
+                <Text color="warning" tabular>{w.modules(c.due)}</Text>
               </Box>
             ))}
           </Box>

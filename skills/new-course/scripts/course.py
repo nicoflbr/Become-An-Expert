@@ -49,7 +49,9 @@ UNSPACED = "\u0e00-\u0eff\u1000-\u109f\u1780-\u17ff\u3040-\u30ff\u3400-\u9fff"
 WORD = re.compile(rf"(?:(?<!\w)[-\u2212])?\d+(?:[.,:]\d+)*|[{UNSPACED}]|[^\W\d_{UNSPACED}]+")
 PAGE_SECONDS, PAGE_BYTES, RETRY_SECONDS = 45, 30_000_000, 4
 VIDEO_SITES = {"youtube.com", "m.youtube.com", "youtu.be", "youtube-nocookie.com"}
-KEPT_DAYS = 28  # reviews run over 2 days, 1 week and 1 month
+KEPT_DAYS = 28  # the first reviews run over 2 days, 1 week and 1 month
+LONG_DAYS = 45  # a longer wait is one of the late checks after 3 and 9 months
+LATE_DAYS = 180  # shorter than this, and the check after 9 months is still to come
 LEVEL = re.compile(r"\b(expert\w*|proficien\w*|professional\w*|profi|senior|years of experience|jahre erfahrung)\b", re.I)
 FRESH_DAYS = 90  # older evidence is checked again before a module is taught
 SECOND = re.compile(r"<!--\s*course:second-check\b(.*?)-->", re.S)
@@ -174,19 +176,41 @@ def journal(text):
             yield number.group(), day, iso_date(cells[4])
 
 
+def sessions(text):
+    """Journal rows per module, oldest first as written: {number: [(date, date of the next review or None)]}."""
+    rows = {}
+    for nr, day, again in journal(text):
+        rows.setdefault(nr, []).append((day, again))
+    return rows
+
+
+def known_for(rows):
+    """Days between the first and the last session on a module."""
+    days = [day for day, _ in rows]
+    return (max(days) - min(days)).days if days else 0
+
+
+def open_review(rows):
+    """Date of the review that still has to show whether a module stayed, or None. The newest row counts.
+
+    Once it was known for a month, the late checks only keep it fresh. After a forgotten one the
+    intervals start again, so the short wait makes the module open once more.
+    """
+    day, again = rows[-1] if rows else (None, None)
+    late = again and known_for(rows) >= KEPT_DAYS and (again - day).days >= LONG_DAYS
+    return None if late else again
+
+
 def skill_states(folder):
     """Returns (name, modules, what is missing, already offered) for every skill of the course.
 
-    A skill is ready when each of its modules is passed, has no review left, and
+    A skill is ready when each of its modules is passed, has no open review, and
     was still known at least KEPT_DAYS after the first session on it.
     """
     course = read_course(folder)
     text = read(folder / course.get("progress", "progress.md"))
     passed = {m[1] for line in text.splitlines() if (m := MODULE.match(plain(line))) and plain(line)[3] in "xX"}
-    days, review = {}, {}
-    for nr, day, again in journal(text):
-        days.setdefault(nr, []).append(day)
-        review[nr] = again  # the newest row counts
+    rows = sessions(text)
     states = []
     for skill in course.get("skills", []):
         missing = []
@@ -195,9 +219,9 @@ def skill_states(folder):
                 missing.append(f"{nr} is not passed")
             elif nr in course.get("helped", {}):
                 missing.append(f"{nr} was partly done with hints: {course['helped'][nr]}")
-            elif review.get(nr):
-                missing.append(f"{nr} has a review on {review[nr]}")
-            elif nr not in days or (max(days[nr]) - min(days[nr])).days < KEPT_DAYS:
+            elif again := open_review(rows.get(nr, [])):
+                missing.append(f"{nr} has a review on {again}")
+            elif known_for(rows.get(nr, [])) < KEPT_DAYS:
                 missing.append(f"{nr} was not checked again after {KEPT_DAYS} days")
         states.append((skill["name"], skill["modules"], missing, skill.get("offered", False)))
     return states
@@ -242,17 +266,17 @@ def check_progress(text, problems, hints):
         problems.append("progress: no line names the next module")
     if following in passed and len(passed) < len(modules):
         problems.append(f"progress: next module {following} is already passed")
-    days = {}
-    for nr, day, _ in journal(text):
-        days.setdefault(nr, []).append(day)
+    rows = sessions(text)
     for nr in passed:
-        if nr not in days:
+        if nr not in rows:
             problems.append(f"progress: {nr} is ticked, but the journal has no row for it")
         elif nr in last and not last[nr][4]:
             if last[nr][3]:
                 hints.append(f"{nr} is passed and has a gap in its newest journal row, but no review date")
-            elif (max(days[nr]) - min(days[nr])).days < KEPT_DAYS:
+            elif known_for(rows[nr]) < KEPT_DAYS:
                 hints.append(f"{nr} is passed, but has no review date before {KEPT_DAYS} days are over")
+            elif known_for(rows[nr]) < LATE_DAYS:
+                hints.append(f"{nr} was kept for a month, but has no date for the late checks after 3 and 9 months")
     return modules, passed
 
 
@@ -665,7 +689,7 @@ def check_folder(folder):
             day = iso_date(entry.get("confirmed", ""))
             if day not in held.get(nr, []):
                 problems.append(f"course.json: record of {nr} needs confirmed, the date of a journal row on which all of it was shown")
-            elif day < max(held[nr]):
+            elif day < max(held[nr]) and nr not in course.get("helped", {}):  # with a debt the older date is right
                 hints.append(f"{nr} has a newer journal row than confirmed in record: set the new date, or take out what was forgotten")
         lines = [*entry.get("done", []), *entry.get("explains", [])]
         if max(len(entry.get("done", [])), len(entry.get("explains", []))) > 3:
@@ -706,6 +730,19 @@ def save_registry(data):
     os.replace(temporary, file)
 
 
+def due_reviews(text, modules, passed, helped, today):
+    """Modules to review in the order to ask them: shaky ones first, then the longest overdue, last those not passed yet."""
+    due = [(nr, rows[-1][1]) for nr, rows in sessions(text).items() if rows[-1][1] and rows[-1][1] <= today]
+    due.sort(key=lambda d: (d[0] not in passed, d[0] not in helped, d[1]))
+    for nr, again in due:
+        notes = [] if nr in passed else ["not passed yet"]
+        if nr in passed and nr in helped:
+            notes.append("partly with hints so far")
+        if again < today:
+            notes.append(f"since {again}")
+        yield modules.get(nr, nr) + (f" ({', '.join(notes)})" if notes else "")
+
+
 def menu(today=None):
     """Lines for every registered course: what is due, what comes next, all modules."""
     today = today or date.today()
@@ -727,9 +764,8 @@ def menu(today=None):
                 shown.append(f"    [{'x' if found[1] in passed else ' '}] {modules[found[1]]}")
             elif stage := re.fullmatch(r"\*\*([^*]+)\*\*", raw.strip()):
                 shown.append(f"    {stage[1]}")
-        review = {nr: again for nr, _, again in journal(text)}  # the newest row counts
         lead = re.search(r"^\*\*[^*]+:\*\*.*?(M\d+)", text, re.M)
-        due = [modules.get(nr, nr) for nr, again in review.items() if again and again <= today]
+        due = list(due_reviews(text, modules, passed, course.get("helped", {}), today))
         yield f"{'*' if entry['id'] == data['active'] else ' '} {entry['id']}: {course.get('title', entry['id'])}, {len(passed)} of {len(modules)} passed"
         yield f"    due today: {'; '.join(due) or 'nothing'}"
         yield f"    next: {modules.get(lead[1], lead[1]) if lead else 'nothing'}"

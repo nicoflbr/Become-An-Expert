@@ -182,7 +182,7 @@ def collect(folder):
     passed = [
         {"title": name, "topics": "", "done": [], "explains": [], **record.get(nr, {}), "nr": nr,
          "last": c.iso_date(record.get(nr, {}).get("confirmed", "")),  # not the newest row: that may be a review that failed
-         "open": any(review for _, review in rows.get(nr, [])[-1:]), "helped": nr in info.get("helped", {})}
+         "open": bool(c.open_review(rows.get(nr, []))), "helped": nr in info.get("helped", {})}
         for nr, name, ticked in ticks if ticked
     ]
     days = [day for m in passed for day, _ in rows.get(m["nr"], [])]

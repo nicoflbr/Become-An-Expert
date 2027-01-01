@@ -6,6 +6,8 @@ export type Snapshot = {
   levels: string[]
   /** Pass criteria of the next module, empty if its page has none with a box. */
   criteria: { text: string; isMet: boolean }[]
+  /** Other registered courses with something to review, and how many modules. */
+  others: { title: string; due: number }[]
   /** Local date, YYYY-MM-DD. */
   today: string
   problem: '' | 'no-course' | 'unreadable'

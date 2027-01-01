@@ -18,7 +18,7 @@ A tick means: every pass criterion met without help.
 | 2026-12-28 | [M01 Missing values](<modules/M01 Missing values.md>) | `IS NULL`, `count(*)` and `count(x)` told apart | `NOT IN` with a NULL in the list | 2026-12-30 |
 | 2026-12-30 | [M01 Missing values](<modules/M01 Missing values.md>) | Passed: explained `NOT IN` on a new case | | 2027-01-06 |
 
-Reviews after 2 days, 1 week and 1 month.
+Reviews after 2 days, 1 week and 1 month, late checks after 3 and 9 months.
 
 ## Starting point (2026-12-28)
 

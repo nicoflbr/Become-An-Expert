@@ -17,7 +17,7 @@ The aim is an expert, not a finished list. The learner does the thinking and the
    - **Nothing named:** let them choose, nobody has to know what a module is called. Use a question with clickable answers if this app has one (in Claude Code `AskUserQuestion`), else a short numbered list. One choice only, at most four answers, each with the course, the module and its name: first what is due or next in the active course, marked as recommended, then the same for other courses, last "Another module". That answer leads to a second question: the stage first if there are more than four modules, then the module. More courses than fit? Ask for the course first. Only one sensible answer? Skip the question and begin.
    - Another course than the active one? Run the same script with `use <id>`.
 2. Read `course.json` and the progress file. The curriculum only when order or reasons matter.
-3. Decide what is on: the learner's wish or choice, else a review that is due today or earlier (the newest journal row per module counts), else the next module.
+3. Decide what is on: the learner's wish or choice, else what is due today or earlier, as "Several reviews at once" below describes, else the next module.
 4. Read that module page and its lab folder. Never open files that may hold secrets (`.env`, keys, state and credential files).
 5. Is the module in `planned`? Then write its page, evidence and lab first, as the skill `new-course` describes in steps 4 and 5, and take it out of the list. Tell the learner that this takes a while. Is its lab not in `built`? Build it first, by the rules in `../new-course/references/quality.md`.
 6. **Refresh before a new module.** Does the menu say `check evidence again before teaching` for the module you are about to begin? The course was built in advance and may be out of date. Tell the learner that this takes a few minutes, then:
@@ -85,48 +85,40 @@ Judge each criterion on its own, there is no average:
 - **The boxes are the state.** `- [x]` below the pass criteria means met without help, nothing else does. Read them at the start of a session, name what is ticked and what is open, and test only what is open. An older page has plain bullets? Give them boxes when the module's turn comes, and tick only what the journal proves.
 - **Write it down:** the gap column of the journal begins with the open criteria, and the review date is the day of the new test. Say at the end which criteria are met and which are open.
 
+**Several reviews at once.** The menu lists what is due in the order to ask it.
+
+- **At most three short cases**, then something new: only reviewing wears people out, and the rest stays due for next time. Say how many are left. More only if the learner wants a pure review session.
+- **Combine what belongs together.** One case may cover two or three related modules, such as one broken connection for network, names and routes. Mix the order, and do not say beforehand which module a question belongs to: finding that out is part of the skill.
+- **Judge each module on its own**, and write one journal row for each that was really tested. A module that only came along in passing gets no row and stays due.
+- `not passed yet` is no short case: its open criteria are the main work of the session. Take these before you begin a new module, but never more than one or two in a session.
+- **Other courses:** is something due there, name it in one sentence at the start. The learner decides, do not mix courses in one session.
+
+**Late checks.** What was still known after a month is asked again after 3 and after 9 months, counted from the day it was passed, because an expert still has it then. Use one larger case across several modules, at the level of real work, not the small questions from the beginning. Is a module past its month and has no date, as in older courses? Do that check when it fits, and enter the date of the one after it. After the one at 9 months leave the date empty.
+
 **A review after passing:** remembered means the next, longer interval. Not remembered means the tick stays, but the intervals start again at 2 days. Update `record` in `course.json` either way: a new `confirmed` date if everything was still there, otherwise take out the line that was forgotten, empty the box of its criterion and name it under `helped`.
 
 Save after every passed module, not only at the end.
 
 **Optional certificates:** if the curriculum lists one that fits the module just passed, mention it once in a sentence. Check price, dates and conditions on the provider's page first. The learner signs up, takes the test and posts it themselves. Declined is declined.
 
-**Skills for a profile, optional:** when a review leaves a module with nothing left to review, save the journal row first, then run
-
-```
-python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/course.py" skills "<course folder>"
-```
-
-For what it lists as `READY`, at most three at a time, ask once whether the learner wants to add it to LinkedIn or a CV. If yes, give the name of the skill and two sentences to copy, in English unless they ask for another language, that say what they did and showed, taken from `record` in `course.json` and their own work. No level such as "expert", no confidential details, nothing they did not show. The text says that this was self-study and claims no job experience. Link to https://www.linkedin.com/in/me/details/skills/ and let them add it themselves: LinkedIn suggests its own spelling while typing. **Never** change a profile for them, not even with a browser tool, because LinkedIn forbids automated activity and it is their account. Yes or no, set `"offered": true` for that skill in `course.json` and do not ask again.
-
-`WAITS` stays unmentioned unless they ask. Does the course name no skills? Add them by the rules in `../new-course/references/credentials.md`, then run it again.
+**Skills for a profile, optional:** when a module was still known after a month, save the journal row first, then follow "Skills for a profile" in `references/record.md`.
 
 In a final case you are the examiner: no hints until it is over.
 
 ## Learning record
 
-The learner can export what they have shown so far, at any time after the first passed module: with the button in the panel, or when they ask you. Then run
+Read `references/record.md` in the folder of this skill **before** you export a learning record, suggest a skill for a profile or close a completed course, and not otherwise. Where it says `<scripts>`, it means `${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts`.
 
-```
-python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/export.py" --open "<course folder>"
-```
-
-The first page looks like a certificate, marked as interim record or course completed. The pages after it say for each passed module where it was practised, what the learner did and what they can explain, and mention where parts were only done with hints (`helped`). Criteria, gaps, notes and points stay out. It is in English, whatever language the course has, unless `export` in `course.json` names another one. The words come from `record` in `course.json`. Are texts there still in the language of the course? Translate them before the export, without changing what they claim, and show the learner the result in one go. The button prints them as they stand, so they have to be right when you write them. A passed module without them gets them now, by the rules under "Words of the learning record" in `../new-course/references/course-format.md`. Without a name there is a line to write it on. Before the first export ask once whether a name should appear, and write it to `learner` in `course.json`. The record shows only what belongs to the course: own projects and other work from outside it stay out, even if the learner made them. The record is only worth as much as your judgement, so never tick a module for the sake of it. Say what it is: good for a conversation, an application or their own overview, but no recognised certificate, and not something to list as one on LinkedIn.
+The learner can have the record at any time after the first passed module: with the button in the panel, or when they ask you. It is only worth as much as your judgement, so never tick a module for the sake of it.
 
 ## End
 
 When the learner stops or a module is done:
 
 1. Remind them to clean up if something costs money or keeps running.
-2. Add a **new row** to the journal: date, module, done without help, gap, review on. Exactly five columns, in the date format the file already uses. Reviews after 2 days, 1 week, 1 month, sooner if it was shaky, and the next day for an open criterion. Nothing left to review: leave the last cell empty.
+2. Add a **new row** to the journal: date, module, done without help, gap, review on. Exactly five columns, in the date format the file already uses. Reviews after 2 days, 1 week and 1 month, then after 3 and 9 months, sooner if it was shaky, and the next day for an open criterion. Only after the last one leave the last cell empty. Would a date fall on a day that already has three reviews? Move it by a day or two.
 3. Tick the module only if it is passed. Update the line with the next module. Newly passed, or an open practical part done later, such as the rollout in a real cloud: write `setting`, `confirmed`, `done` and `explains` under `record` in `course.json`, by the rules in `../new-course/references/course-format.md`. Then read them as a sceptical expert in an interview: compare every line with the journal and the learner's files, and correct what claims more or less than that. Show the learner these lines.
 4. Learned how this learner learns best? Add it to that section of the progress file.
 5. Run the same script with `check` instead of `sources`: a damaged progress file would leave the panel empty.
-6. **Was that the last module?** Then the course is completed, and that deserves a moment. First finish steps 2 to 5, then run
-
-   ```
-   python "${CLAUDE_PLUGIN_ROOT}/skills/new-course/scripts/export.py" --open "<course folder>"
-   ```
-
-   It writes learning record, `course-completed.png` and `linkedin-post.txt` to `exports` and opens the record. Congratulate them warmly and in person: name one or two things they could not do at the start and can do now, from the journal, no empty praise. Show the picture in the chat, open or send it with whatever this app offers. Then offer the choice with clickable answers if possible: share on LinkedIn, only keep the record, or what comes next (open reviews, a course that builds on it). For LinkedIn show the text to copy, adapt it if they like, and run the script with `--share` instead of `--open`: it opens the folder and LinkedIn. **They** add the picture and post it, never you. Do this once per course, not again after a later review.
+6. **Was that the last module?** Then the course is completed, and that deserves a moment. First finish steps 2 to 5, then follow "The course is completed" in `references/record.md`. Once per course, not again after a later review.
 7. Say in two or three sentences what sits, what is missing, and when it goes on.

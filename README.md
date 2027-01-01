@@ -29,7 +29,7 @@ Asking an AI to explain something feels like learning. A week later little is le
 </tr>
 <tr>
 <td valign="top"><b>✅ Passed means passed</b><br>Two to four criteria per module, fixed before the exercises are built and ticked one by one, without help. What needed a hint is tested again on another day.</td>
-<td valign="top"><b>🔁 Made to stick</b><br>Reviews after 2 days, 1 week and 1 month, always with a new case instead of the old question.</td>
+<td valign="top"><b>🔁 Made to stick</b><br>Reviews after 2 days, 1 week and 1 month, late checks after 3 and 9 months. Always a new case, and never a pile: at most three short ones per session.</td>
 </tr>
 <tr>
 <td valign="top"><b>🎓 Something to show</b><br>A learning record as PDF: what you did, where you practised it and what you can explain.</td>
@@ -169,7 +169,7 @@ A learning session opens it by itself, `/course` does too.
 
 - Time of this session
 - Your level, named after your field
-- The next module and due reviews
+- The next module and due reviews, also those of your other courses
 - All stages, with every module if you like
 - **Export what I can do** writes the learning record
 
@@ -238,7 +238,7 @@ No account and no telemetry. The plugin has no server, and nothing it reads is s
 
 - **Web:** the source check opens the pages your course cites, and research uses the web.
 - **Pictures and videos** are made by your own Edge, Chrome or Chromium, started with updates, sync and address lookups switched off. In our test Edge still opened one connection of its own.
-- **The panel** reads your list of courses, the course description and the progress file, only while it is open. When a session starts, it also looks through that session's messages for the tutor's opening sentence, to reopen after a restart.
+- **The panel** reads your list of courses, and the description and progress file of each, only while it is open. When a session starts, it also looks through that session's messages for the tutor's opening sentence, to reopen after a restart.
 - **Claude:** what you type and what Claude reads goes to Claude as in any other session. Keep passwords and confidential work data out of your courses.
 
 ## Development

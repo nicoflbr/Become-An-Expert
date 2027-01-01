@@ -19,7 +19,7 @@ A tick means: every pass criterion met without help.
 | Date | Module | Done without help | Gap | Review on |
 |---|---|---|---|---|
 
-Reviews after 2 days, 1 week and 1 month.
+Reviews after 2 days, 1 week and 1 month, late checks after 3 and 9 months.
 
 ## Starting point ({{YYYY-MM-DD}})
 

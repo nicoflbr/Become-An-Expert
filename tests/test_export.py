@@ -117,6 +117,12 @@ class Export(unittest.TestCase):
         self.assertIn("last confirmed 2026-12-30", page)
         self.assertIn("2026-12-28 to 2027-01-06", page)
 
+    def test_a_late_check_is_not_open(self):
+        file = self.folder / "progress.md"
+        row = "| 2027-01-30 | [M01 Missing values](<modules/M01 Missing values.md>) | kept | | 2027-03-30 |\n"
+        file.write_text(file.read_text(encoding="utf-8").replace("\nReviews after", row + "\nReviews after"), encoding="utf-8")
+        self.assertNotIn("still open", export.build(self.folder, date(2027, 1, 30))[0])
+
     def test_nothing_passed_yet(self):
         file = self.folder / "progress.md"
         file.write_text(file.read_text(encoding="utf-8").replace("- [x]", "- [ ]"), encoding="utf-8")

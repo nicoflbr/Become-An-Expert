@@ -59,7 +59,7 @@ People have real preferences, and a course they enjoy is easier to stay with. Bu
 
 ## Build in from the start
 
-- **Spaced review** after 2 days, 1 week and 1 month, with new cases instead of the old question. Write some for every module, with folded solutions.
+- **Spaced review** after 2 days, 1 week and 1 month, with new cases instead of the old question. Later checks follow after 3 and 9 months, as larger cases across several modules: plan for each stage which modules belong together in one. Write some for every module, with folded solutions.
 - **Interleaving:** later modules use earlier ones, so old knowledge gets work instead of a repetition.
 - **No dates and no streaks.** A module is finished when the criteria are met. A break is not a setback.
 - **Outside proof, optional:** certificates and free courses that fit, see `credentials.md`.

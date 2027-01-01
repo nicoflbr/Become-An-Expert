@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.0
+
+- Reviews no longer pile up: a session starts with at most three short cases, shaky and overdue ones first, and related modules are combined in one case. The rest stays due. `menu` lists them in that order and says what is not passed yet or was partly done with hints
+- The panel shows what is due in your other courses too
+- Late checks after 3 and 9 months, as larger cases across several modules. They do not hold back a skill or count as open in the learning record, because both need a month. What is forgotten starts again at 2 days
+- `check` notes modules that were kept for a month and have no date for a late check
+- `check` no longer asks for a new confirmation date while a part of the module is still open under `helped`
+- The tutor reads the rules for learning record, LinkedIn and completion only when they are needed, so sessions use fewer tokens
+
 ## 0.13.1
 
 - The learning record shows only the course: the section "Own work" is gone, because other projects have nothing to do with it. `works` in `course.json` is no longer used and can be deleted

@@ -223,6 +223,32 @@ class Skills(Case):
                 self.assertIn(words, self.missing()[0][0])
                 shutil.copy(EXAMPLE / "progress.md", self.folder / "progress.md")
 
+    def test_late_checks_do_not_hold_a_skill_back(self):
+        self.set_skills({"name": "SQL", "modules": ["M01"]})
+        self.review("2027-01-30", "2027-03-30")
+        self.assertEqual(self.missing(), [[]])
+        self.change("progress.md", "| 2027-03-30 |", "| 2027-03-30 |\n| 2027-03-30 | M01 Missing values | | forgotten | 2027-04-01 |")
+        self.assertEqual(self.missing(), [["M01 has a review on 2027-04-01"]])
+
+    def test_a_long_wait_too_early_is_no_late_check(self):
+        self.set_skills({"name": "SQL", "modules": ["M01"]})
+        self.review("2027-01-06", "2027-03-30")
+        self.assertEqual(self.missing(), [["M01 has a review on 2027-03-30"]])
+
+    def test_notes_a_missing_late_check(self):
+        self.review("2027-01-30")
+        self.assertTrue(any("late checks" in h for h in course.check(self.folder)[1]))
+        self.change("progress.md", "| 2027-01-30 |", "| 2027-09-30 |")
+        self.assertFalse(any("late checks" in h for h in course.check(self.folder)[1]))
+
+    def test_an_older_confirmation_is_right_while_a_part_is_open(self):
+        def noted():
+            return any("newer journal row" in h for h in course.check(self.folder)[1])
+        self.review("2027-01-06", "2027-01-08")
+        self.assertTrue(noted())
+        self.change("course.json", '"record"', '"helped": {"M01": "the last query"}, "record"')
+        self.assertFalse(noted())
+
     def test_hints_have_to_be_made_up_for(self):
         self.set_skills({"name": "SQL", "modules": ["M01"]})
         self.review("2027-01-30")
@@ -430,6 +456,12 @@ class Menu(Case):
         self.assertTrue(lines[3].strip().startswith("Stage 1"), lines[3])
         self.assertIn("nothing", self.lines("2027-01-05")[1])
         self.assertIn("check evidence again before teaching: M02", self.lines("2027-04-01")[3])
+
+    def test_due_in_the_order_to_ask(self):
+        text = "\n".join(f"| 2026-12-28 | {nr} | x | | {again} |" for nr, again in (
+            ("M01", "2027-01-05"), ("M02", "2027-01-04"), ("M03", "2027-01-06"), ("M04", "2027-01-07"), ("M05", "2027-01-02")))
+        due = course.due_reviews(text, {"M01": "M01 One"}, {"M01", "M02", "M03", "M04"}, {"M03": "a part"}, course.iso_date("2027-01-06"))
+        self.assertEqual(list(due), ["M03 (partly with hints so far)", "M02 (since 2027-01-04)", "M01 One (since 2027-01-05)", "M05 (not passed yet, since 2027-01-02)"])
 
     def test_active_course_first_and_a_broken_one_does_not_hide_the_rest(self):
         course.save_registry({"active": "sql-basics", "courses": [

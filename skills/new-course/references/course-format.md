@@ -77,7 +77,7 @@ The export shows these words only with a `setting`. `check` refuses them for a m
 - **Module:** `- [ ] [[M01 Name]]`, with `[x]` once passed. Numbers are `M` and digits, unique across stages.
 - **Journal:** a table with exactly five columns: date, module, done without help, gap, review on. Write a pipe inside a cell as `\|`.
 - **Optional credentials:** `- [ ] Name, provider` without a module number. They give no points and are never the next module.
-- **Dates:** `2027-01-06` or `06.01.2027`. An empty last cell means nothing is left to review. The newest row of a module counts.
+- **Dates:** `2027-01-06` or `06.01.2027`. An empty last cell means nothing is left to review, which is so after the check at 9 months. The newest row of a module counts.
 
 Links are `[[M01 Name]]` for Obsidian, or `[M01 Name](<modules/M01 Name.md>)` elsewhere. Use one style per course.
 

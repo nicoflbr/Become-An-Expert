@@ -200,6 +200,25 @@ test('the panel shows what counts in the next module', async ($, on) => {
   await ui.unmount()
 })
 
+test('the panel names what is due in other courses', async ($, on) => {
+  const files: Record<string, string> = course()
+  const { clock } = engine(on, files)
+  await $.skill.prompt(LEARN)
+  await clock.advance(1)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  // The other course cannot be read: the rest of the panel stays.
+  expect(await ui.find({ type: 'Text', text: /Also due/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /^SQL$/ })).toBeDefined()
+  files['/x/course.json'] = JSON.stringify({ title: 'Baking' })
+  files['/x/progress.md'] = TEXT
+  await clock.advance(5000)
+  expect(await ui.find({ type: 'Text', text: /Baking/ })).toBeUndefined()
+  await clock.advance(60_000) // past midnight, now it is due
+  expect(await ui.find({ type: 'Text', text: /^Baking$/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /^1 module$/ })).toBeDefined()
+  await ui.unmount()
+})
+
 test('module pages are found in both link styles', () => {
   expect(pageOf(TEXT, 'M02', 'a/', 'modules')).toBe('a/modules/M02 Joins.md')
   expect(pageOf(GERMAN, 'M02', '', 'Module')).toBe('Module/M02 Private Endpoint und DNS.md')
