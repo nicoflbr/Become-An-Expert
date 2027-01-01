@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1
+
+- The learning record shows only the course: the section "Own work" is gone, because other projects have nothing to do with it. `works` in `course.json` is no longer used and can be deleted
+
 ## 0.13.0
 
 - Courses no longer miss what everybody in the field is talking about: for every topic the research goes through the field part by part and looks for what practitioners recommend most, what is new and what is being abandoned

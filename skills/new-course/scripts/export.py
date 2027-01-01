@@ -33,7 +33,7 @@ WORDS = {
         "modules": "Modules passed", "count": "{} of {}", "helped": "assessment partly with hints: {}", "period": "Period", "to": "to",
         "issued": "Issued", "by": "Assessed by", "tutor": "AI tutor", "format": "{:%Y-%m-%d}",
         "details": "Practice and knowledge", "topics": "Topics", "setting": "Practised in", "done": "Done in practice", "explains": "Can explain", "last": "last confirmed", "hints": "Part of the assessment was only passed with hints so far.",
-        "passed": "Passed so far", "whole": "Course goal", "works": "Own work", "how": "How this was assessed",
+        "passed": "Passed so far", "whole": "Course goal", "how": "How this was assessed",
         "method": "The course and its pass criteria were made with AI. An AI tutor checked the criteria with exercises, questions and work results. This record shows knowledge and practice, not job experience.",
         "alone": "All criteria were met without help, while hints were allowed during practice.",
         "some": "The criteria were met without help, except where the module says otherwise. Hints were allowed during practice.",
@@ -49,7 +49,7 @@ WORDS = {
         "modules": "Bestandene Module", "count": "{} von {}", "helped": "Prüfung teils mit Hinweisen: {}", "period": "Zeitraum", "to": "bis",
         "issued": "Ausgestellt am", "by": "Geprüft durch", "tutor": "KI-Tutor", "format": "{:%d.%m.%Y}",
         "details": "Praxis und Kenntnisse", "topics": "Themen", "setting": "Umgebung", "done": "Praktisch umgesetzt", "explains": "Kann erklären", "last": "zuletzt bestätigt", "hints": "Ein Teil der Prüfung gelang bisher nur mit Hinweisen.",
-        "passed": "Bisher bestanden", "whole": "Kursziel", "works": "Eigene Arbeiten", "how": "So wurde geprüft",
+        "passed": "Bisher bestanden", "whole": "Kursziel", "how": "So wurde geprüft",
         "method": "Kurs und Kriterien sind mit KI erstellt. Ein KI-Tutor hat die Kriterien mit Übungen, Fragen und Arbeitsergebnissen geprüft. Der Nachweis zeigt Wissen und Übung, keine Berufserfahrung.",
         "alone": "Alle Kriterien waren ohne Hilfe erfüllt, beim Üben waren Hinweise erlaubt.",
         "some": "Die Kriterien waren ohne Hilfe erfüllt, außer wo es beim Modul anders steht. Beim Üben waren Hinweise erlaubt.",
@@ -154,25 +154,6 @@ def text(markdown):
     return re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(plain))
 
 
-def work(markdown):
-    """One piece of own work. Web addresses, bare or as [name](address), become links and stay exactly as written."""
-    links = []
-
-    def keep(label, address):
-        links.append(f'<a href="{html.escape(address)}">{label}</a>')
-        return f"\0{len(links) - 1}\0"
-
-    def bare(found):
-        address = found[0].rstrip(".,;:!?")
-        while address.endswith(")") and address.count(")") > address.count("("):
-            address = address[:-1].rstrip(".,;:!?")
-        return keep(html.escape(address.split("://")[1]), address) + found[0][len(address):]
-
-    line = re.sub(r"\[([^\]]+)\]\((https?://(?:[^\s()]|\([^\s()]*\))+)\)", lambda m: keep(text(m[1]), m[2]), markdown)
-    line = text(re.sub(r"https?://[^\s<>\"\0]+", bare, line))
-    return re.sub(r"\0(\d+)\0", lambda m: links[int(m[1])], line)
-
-
 def ready(entry):
     """Claims are only shown together with where they come from. The tutor writes them after the module is passed."""
     return bool(entry.get("setting", "").strip() and (entry.get("done") or entry.get("explains")))
@@ -233,7 +214,7 @@ def cover(info, w, show, passed, total, period, today):
 
 
 def details(info, w, show, passed):
-    """The pages after it: every passed module with what was done and what the learner can explain, own work and how it was assessed."""
+    """The pages after it: every passed module with what was done and what the learner can explain and how it was assessed."""
     def module(m):
         last = f'<span>{w["last"]} {show(m["last"])}</span>' if m["last"] else ""
         topics = f'<p class="topics">{w["topics"]}: {text(m["topics"])}</p>' if m["topics"] else ""
@@ -244,14 +225,12 @@ def details(info, w, show, passed):
         hints = f'<p class="hints">{w["hints"]}</p>' if m["helped"] else ""
         return f"<section><h3>{text(m['title'])}{last}</h3>{topics}{claims}{hints}</section>"
 
-    works = "".join(f"<li>{work(x)}</li>" for x in info.get("works", []))
-    own = f"<section><h3>{w['works']}</h3><ul>{works}</ul></section>" if works else ""
     who = " · ".join(x for x in (text(info.get("learner") or ""), text(info["title"])) if x)
     rule = w["some" if any(m["helped"] for m in passed) else "alone"]
     waiting = sum(m["open"] for m in passed)
     later = w["open"].format(waiting, len(passed)) if waiting else ""
     return (
-        f'<div class="details"><header><h2>{w["details"]}</h2><p>{who}</p></header><div class="columns">{"".join(map(module, passed))}{own}</div>'
+        f'<div class="details"><header><h2>{w["details"]}</h2><p>{who}</p></header><div class="columns">{"".join(map(module, passed))}</div>'
         f"<footer><h3>{w['how']}</h3><p>{w['method']} {rule} {later} {w['limits']}</p>"
         f'<p>Become an Expert, <a href="https://{PROJECT}">{PROJECT}</a></p></footer></div>')
 
